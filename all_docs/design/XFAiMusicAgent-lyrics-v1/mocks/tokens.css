@@ -1,0 +1,28 @@
+:root {
+  /* T2 Tech Console × DAW */
+  --bg-0: #0b1220;
+  --bg-1: #121a2b;
+  --bg-2: #1a2438;
+  --bg-3: #243044;
+  --line: #2a3648;
+  --text: #e8eef7;
+  --text-dim: #9aa8bc;
+  --accent: #22d3ee;
+  --accent-dim: #0891b2;
+  --accent-2: #34d399;
+  --warn: #fbbf24;
+  --danger: #f87171;
+  --track-drums: #e06c75;
+  --track-bass: #61afef;
+  --track-vox: #c678dd;
+  --track-other: #98c379;
+  --font: "Segoe UI", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "Cascadia Code", "Consolas", monospace;
+  --radius: 6px;
+  --nav-width: 220px;
+  --space-1: 4px;
+  --space-2: 8px;
+  --space-3: 12px;
+  --space-4: 16px;
+  --space-5: 24px;
+}

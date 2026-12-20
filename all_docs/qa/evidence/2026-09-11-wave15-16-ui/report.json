@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "create route",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/create"
+    },
+    {
+      "name": "pipe heading",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab 命题",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab 调·BPM·律动",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab 约束生成",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab 编曲分层",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab 词曲对齐",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "tab 人声",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vocal copy",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "title heading",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

@@ -1,0 +1,3 @@
+# Worker shares apps/api code via PYTHONPATH; install API deps first.
+# Optional: redis (future broker). Current Wave3 uses SQLite claim.
+httpx>=0.27.0

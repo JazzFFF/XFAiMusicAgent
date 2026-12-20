@@ -1,0 +1,34 @@
+{
+  "rows": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "create",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/create"
+    },
+    {
+      "name": "heading",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "auto duration default",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "constraint switch",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "vocal switch",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

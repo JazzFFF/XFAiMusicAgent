@@ -1,0 +1,164 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Wave15 · 完整创作流水线 · mocks</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; min-height: 100vh; font-family: var(--font); color: var(--text); font-size: 14px;
+      background: radial-gradient(900px 400px at 12% -8%, var(--glow), transparent 55%), var(--bg-0);
+    }
+    .shell { display: grid; grid-template-columns: var(--rail-w) 1fr; min-height: 100vh; }
+    .rail { border-right: 1px solid var(--line); padding: 16px 12px; background: rgba(18,16,14,0.85); }
+    .logo { font-family: var(--font-display); font-size: 20px; font-weight: 650; padding: 4px 8px 14px; border-bottom: 1px solid var(--line); margin-bottom: 10px; }
+    .logo em { font-style: normal; color: var(--accent); }
+    .rail a { display: block; color: var(--text-dim); text-decoration: none; padding: 8px 10px; border-radius: 8px; margin-bottom: 2px; }
+    .rail a.on { background: var(--glow); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); font-weight: 600; }
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .top { height: 48px; display: flex; align-items: center; padding: 0 24px; border-bottom: 1px solid var(--line); color: var(--text-dim); font-size: 13px; }
+    .top b { color: var(--text); }
+    .stage { padding: 20px 24px 40px; overflow: auto; max-width: 720px; }
+    .demo { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 16px; padding: 10px; border: 1px dashed var(--line); border-radius: 10px; background: var(--bg-1); }
+    .demo button { appearance: none; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); border-radius: 6px; padding: 5px 10px; font: inherit; font-size: 12px; cursor: pointer; }
+    .demo button.on { border-color: var(--accent-dim); background: var(--glow); }
+    .screen { display: none; animation: rise 0.35s var(--ease); }
+    .screen.on { display: block; }
+    @keyframes rise { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+    .eyebrow { font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase; color: var(--accent); font-weight: 600; margin: 0 0 6px; }
+    h1 { font-family: var(--font-display); font-size: clamp(24px, 2vw + 14px, 32px); font-weight: 650; margin: 0 0 8px; letter-spacing: -0.03em; }
+    .lede { color: var(--text-dim); margin: 0 0 18px; max-width: 36rem; line-height: 1.5; }
+    .btn { appearance: none; border: 1px solid var(--line); background: var(--bg-2); color: var(--text); border-radius: 8px; height: 36px; padding: 0 14px; font: inherit; cursor: pointer; }
+    .btn.primary { background: linear-gradient(180deg, #f0b891, var(--accent)); color: #1a120c; border: 0; font-weight: 650; }
+    .card { border: 1px solid var(--line); border-radius: 14px; background: var(--bg-1); padding: 16px; margin-bottom: 14px; }
+    .field { margin-bottom: 12px; }
+    .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+    textarea, input[type="text"], select {
+      width: 100%; background: var(--bg-2); color: var(--text); border: 1px solid var(--line);
+      border-radius: 8px; padding: 10px 12px; font: inherit;
+    }
+    textarea { min-height: 88px; resize: vertical; }
+    .steps { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin: 14px 0; }
+    .steps div { text-align: center; padding: 10px 6px; border-radius: 10px; border: 1px solid var(--line); font-size: 12px; color: var(--text-dim); }
+    .steps div.on { border-color: var(--accent-dim); color: var(--text); background: var(--glow); font-weight: 600; }
+    .steps div.done { color: var(--accent-2); border-color: rgba(126,184,162,0.35); }
+    .bar { height: 6px; border-radius: 99px; background: var(--bg-3); overflow: hidden; margin: 10px 0; }
+    .bar > i { display: block; height: 100%; background: linear-gradient(90deg, var(--accent-dim), var(--accent)); border-radius: 99px; }
+    .soft-tip { font-size: 12px; color: var(--text-dim); padding: 8px 12px; border-left: 3px solid var(--line); background: rgba(0,0,0,0.15); border-radius: 0 8px 8px 0; margin-bottom: 12px; }
+    .soft-tip.err { border-left-color: var(--danger); }
+    .soft-tip code { font-family: var(--mono); color: var(--warn); font-size: 11px; }
+    .seg-list { font-family: var(--mono); font-size: 12px; color: var(--text-dim); }
+    .seg-list li { margin: 4px 0; }
+    .ok { color: var(--accent-2); }
+    .switch { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 10px 12px; border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2); }
+    @media (max-width: 900px) { .shell { grid-template-columns: 1fr; } .rail { display: none; } .steps { grid-template-columns: 1fr 1fr; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="rail">
+      <div class="logo">XF<em>Ai</em>Music</div>
+      <a href="#">工程</a>
+      <a href="#">生成</a>
+      <a href="#" class="on">创作</a>
+      <a href="#">正在播放</a>
+    </aside>
+    <div class="main">
+      <div class="top">星火工作室 / <b>完整创作</b></div>
+      <div class="stage">
+        <div class="demo">
+          <button type="button" class="on" data-go="cfg">配置</button>
+          <button type="button" data-go="run">运行中</button>
+          <button type="button" data-go="ok">成功</button>
+          <button type="button" data-go="fail">失败 · 无词模型</button>
+        </div>
+
+        <section class="screen on" id="cfg">
+          <p class="eyebrow">Wave15 · Create pipeline</p>
+          <h1>从一句话到整首</h1>
+          <p class="lede">AI 写词（可选）· 本地多段成曲 · 真拼接至目标时长。不做假循环凑分钟。</p>
+          <div class="card">
+            <div class="field">
+              <label>风格 / 描述</label>
+              <textarea>许巍《突然的自我》气质：温暖木吉他、中板校园摇滚、怀旧开阔、器乐为主</textarea>
+            </div>
+            <div class="field">
+              <label>目标时长</label>
+              <select><option>4:00（240 秒）</option><option>3:00</option><option>2:00</option></select>
+            </div>
+            <div class="switch">
+              <div>
+                <strong>生成歌词</strong>
+                <div style="font-size:12px;color:var(--text-dim)">无文本模型时可跳过 · 仅器乐</div>
+              </div>
+              <input type="checkbox" checked />
+            </div>
+          </div>
+          <button type="button" class="btn primary">开始创作</button>
+        </section>
+
+        <section class="screen" id="run">
+          <p class="eyebrow">运行中</p>
+          <h1>正在拼你的歌</h1>
+          <p class="lede">步骤诚实推进 · 可取消 · 禁假进度无任务。</p>
+          <div class="steps">
+            <div class="done">歌词</div>
+            <div class="on">分段音频</div>
+            <div>拼接</div>
+            <div>入库</div>
+          </div>
+          <div class="card">
+            <div class="row" style="display:flex;justify-content:space-between;font-size:12px;color:var(--text-dim)">
+              <span>总体</span><span>3 / 8 段</span>
+            </div>
+            <div class="bar"><i style="width:38%"></i></div>
+            <ul class="seg-list">
+              <li class="ok">seg1 · ready · 30s</li>
+              <li class="ok">seg2 · ready · 30s</li>
+              <li>seg3 · running…</li>
+              <li>seg4–8 · queued</li>
+            </ul>
+          </div>
+          <button type="button" class="btn">取消</button>
+        </section>
+
+        <section class="screen" id="ok">
+          <p class="eyebrow">完成</p>
+          <h1>成片已入库</h1>
+          <p class="lede">master · 约 3:58 · 可进正在播放。未宣称可售或真人真唱。</p>
+          <div class="card">
+            <div class="soft-tip">输出时长 <code>238s</code> · 目标 240s±15s · RIFF WAV 可验</div>
+            <button type="button" class="btn primary">去正在播放</button>
+            <button type="button" class="btn">再开一首</button>
+          </div>
+        </section>
+
+        <section class="screen" id="fail">
+          <p class="eyebrow">失败态</p>
+          <h1>歌词运行时未就绪</h1>
+          <p class="lede">要词但无可用文本模型时须诚实失败；或勾选跳过歌词后重试。</p>
+          <div class="soft-tip err">
+            暂无法生成歌词。请配置文本运行时，或改选「跳过歌词 · 仅器乐」。<br />
+            <code>LYRICS_RUNTIME_UNAVAILABLE</code>
+          </div>
+          <button type="button" class="btn primary">返回修改</button>
+        </section>
+      </div>
+    </div>
+  </div>
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const buttons = [...document.querySelectorAll(".demo button")];
+    function go(id) {
+      screens.forEach((s) => s.classList.toggle("on", s.id === id));
+      buttons.forEach((b) => b.classList.toggle("on", b.getAttribute("data-go") === id));
+    }
+    buttons.forEach((b) => b.addEventListener("click", () => go(b.getAttribute("data-go"))));
+  </script>
+</body>
+</html>

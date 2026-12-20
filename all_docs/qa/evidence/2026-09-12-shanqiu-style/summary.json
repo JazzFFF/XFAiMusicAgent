@@ -1,0 +1,18 @@
+{
+  "status": "succeeded",
+  "error_code": null,
+  "error_message": null,
+  "goal_duration_sec": 210,
+  "output_duration_ms": 209580,
+  "master_asset_id": 50,
+  "track_id": 14,
+  "input_echo": {
+    "want_vocals": false,
+    "constraint_snapshot_id": null,
+    "goal_duration_sec": 210,
+    "has_constraints": false,
+    "duration_mode": "explicit",
+    "duration_enforce": true
+  },
+  "elapsed_sec": 272
+}

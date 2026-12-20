@@ -1,0 +1,944 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XFAiMusicAgent — 产品原型</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font); background: var(--bg-0); color: var(--text);
+      font-size: 13px; line-height: 1.45;
+    }
+    a { color: var(--accent); text-decoration: none; }
+    .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    .nav {
+      background: linear-gradient(180deg, #12161c 0%, var(--bg-1) 40%);
+      border-right: 1px solid var(--line);
+      padding: 16px 12px 12px;
+      display: flex; flex-direction: column; gap: 0; min-height: 100vh;
+    }
+    .brand {
+      font-size: 16px; font-weight: 700; letter-spacing: 0.04em;
+      padding: 4px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px;
+    }
+    .brand span { color: var(--accent-2); }
+    .ws-chip {
+      margin: 0 6px 14px; padding: 8px 10px; border-radius: var(--radius);
+      background: var(--bg-2); border: 1px solid var(--line);
+      display: flex; flex-direction: column; gap: 2px;
+    }
+    .ws-chip .label { font-size: 10px; color: var(--text-dim); letter-spacing: 0.06em; text-transform: uppercase; }
+    .ws-chip .name { font-size: 13px; font-weight: 600; }
+    .ws-chip .proj { font-size: 11px; color: var(--accent); }
+    .nav-group { margin-bottom: 14px; }
+    .nav-group-title {
+      font-size: 10px; font-weight: 600; letter-spacing: 0.08em;
+      color: #6a7a8c; padding: 0 10px 6px; text-transform: uppercase;
+    }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px;
+      text-align: left; background: transparent; border: 0; color: var(--text-dim);
+      padding: 9px 10px; border-radius: 8px; cursor: pointer; font: inherit;
+      margin-bottom: 2px; position: relative;
+    }
+    .nav-item .ico {
+      width: 22px; height: 22px; border-radius: 6px; display: grid; place-items: center;
+      background: var(--bg-2); font-size: 12px; flex-shrink: 0;
+    }
+    .nav-item:hover { background: var(--bg-2); color: var(--text); }
+    .nav-item:hover .ico { background: var(--bg-3); }
+    .nav-item.active {
+      background: rgba(61, 156, 240, 0.12); color: var(--text); font-weight: 600;
+    }
+    .nav-item.active::before {
+      content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+      border-radius: 0 2px 2px 0; background: var(--accent);
+    }
+    .nav-item.active .ico { background: rgba(61, 156, 240, 0.25); color: var(--accent); }
+    .nav-item.demo {
+      padding: 6px 10px; font-size: 12px; color: #7a8a9a;
+    }
+    .nav-item.demo .ico { width: 18px; height: 18px; font-size: 10px; background: transparent; }
+    .nav-demo {
+      margin-top: auto; padding-top: 10px; border-top: 1px solid var(--line);
+    }
+    .nav-demo summary {
+      list-style: none; cursor: pointer; color: #6a7a8c; font-size: 10px;
+      letter-spacing: 0.08em; text-transform: uppercase; padding: 4px 10px 8px; font-weight: 600;
+    }
+    .nav-demo summary::-webkit-details-marker { display: none; }
+    .nav .hint { color: #5c6b7a; font-size: 10px; padding: 8px 10px 0; line-height: 1.4; }
+    .main { display: flex; flex-direction: column; min-width: 0; }
+    .topbar {
+      height: 48px; border-bottom: 1px solid var(--line); background: var(--bg-1);
+      display: flex; align-items: center; gap: var(--space-3); padding: 0 var(--space-4);
+    }
+    .crumb { color: var(--text-dim); }
+    .crumb strong { color: var(--text); }
+    .spacer { flex: 1; }
+    .btn {
+      border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+      border-radius: var(--radius); padding: 6px 12px; cursor: pointer; font: inherit;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn.primary { background: var(--accent); border-color: var(--accent); color: #061018; font-weight: 600; }
+    .btn.ghost { background: transparent; }
+    .btn.danger { border-color: var(--danger); color: var(--danger); }
+    .view { display: none; padding: var(--space-4); flex: 1; overflow: auto; }
+    .view.active { display: block; }
+    .panel {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+      padding: var(--space-4); margin-bottom: var(--space-4);
+    }
+    .panel h2 { margin: 0 0 4px; font-size: 16px; }
+    .sub { color: var(--text-dim); margin: 0 0 var(--space-4); }
+    .row { display: flex; gap: var(--space-3); align-items: center; flex-wrap: wrap; margin-bottom: var(--space-3); }
+    .field { display: flex; flex-direction: column; gap: 4px; min-width: 160px; }
+    .field label { color: var(--text-dim); font-size: 12px; }
+    .field input, .field select, .field textarea {
+      background: var(--bg-0); border: 1px solid var(--line); color: var(--text);
+      border-radius: var(--radius); padding: 7px 10px; font: inherit;
+    }
+    .field.error input { border-color: var(--danger); }
+    .err { color: var(--danger); font-size: 12px; }
+    .table-wrap { overflow: auto; border: 1px solid var(--line); border-radius: var(--radius); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { padding: 8px 10px; border-bottom: 1px solid var(--line); text-align: left; }
+    th { background: var(--bg-2); color: var(--text-dim); font-weight: 600; white-space: nowrap; }
+    tr:hover td { background: var(--bg-2); }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+      background: var(--bg-3); color: var(--text-dim);
+    }
+    .tag.ok { color: var(--accent-2); }
+    .tag.warn { color: var(--warn); }
+    .pill-tabs { display: flex; gap: 4px; }
+    .pill-tabs button.active { background: var(--bg-3); color: var(--text); }
+    .grid-2 { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-4); }
+    @media (max-width: 960px) {
+      .app { grid-template-columns: 1fr; }
+      .nav { min-height: auto; border-right: 0; border-bottom: 1px solid var(--line); }
+      .nav-demo { margin-top: 12px; }
+      .grid-2 { grid-template-columns: 1fr; }
+    }
+    /* Select / menu open demos */
+    .dropdown {
+      position: relative; display: inline-block;
+    }
+    .menu {
+      position: absolute; top: 100%; left: 0; z-index: 20; min-width: 180px;
+      background: var(--bg-2); border: 1px solid var(--line); border-radius: var(--radius);
+      box-shadow: 0 8px 24px rgba(0,0,0,.45); margin-top: 4px;
+    }
+    .menu div {
+      padding: 8px 12px; cursor: pointer; color: var(--text);
+    }
+    .menu div:hover, .menu div.on { background: var(--bg-3); }
+    .select-open {
+      border: 1px solid var(--accent); border-radius: var(--radius); background: var(--bg-0);
+      min-width: 200px;
+    }
+    .select-open .hd { padding: 7px 10px; border-bottom: 1px solid var(--line); color: var(--text-dim); }
+    .select-open .opt { padding: 7px 10px; }
+    .select-open .opt.on { background: var(--bg-3); color: var(--accent); }
+    /* Studio DAW */
+    .studio {
+      display: grid; grid-template-rows: auto 1fr auto; height: calc(100vh - 48px - 32px);
+      gap: var(--space-3);
+    }
+    .transport { display: flex; gap: var(--space-2); align-items: center; }
+    .transport .time { font-family: var(--mono); color: var(--accent-2); }
+    .timeline {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: var(--radius);
+      overflow: auto; min-height: 360px;
+    }
+    .ruler {
+      display: grid; grid-template-columns: 120px 1fr; border-bottom: 1px solid var(--line);
+      background: var(--bg-2); position: sticky; top: 0; z-index: 2;
+    }
+    .ruler .marks { display: flex; height: 28px; align-items: flex-end; padding-bottom: 4px; color: var(--text-dim); font-size: 11px; }
+    .ruler .marks span { flex: 1; border-left: 1px solid var(--line); padding-left: 4px; }
+    .track {
+      display: grid; grid-template-columns: 120px 1fr; border-bottom: 1px solid var(--line); height: 56px;
+    }
+    .track .meta {
+      display: flex; align-items: center; gap: 6px; padding: 0 8px; background: var(--bg-2);
+      border-right: 1px solid var(--line); font-size: 12px;
+    }
+    .track .lane { position: relative; background: repeating-linear-gradient(90deg, transparent, transparent 47px, var(--line) 48px); }
+    .clip {
+      position: absolute; top: 8px; height: 40px; border-radius: 4px; opacity: 0.9;
+      display: flex; align-items: center; padding: 0 8px; font-size: 11px; color: #0b0e12; font-weight: 600;
+    }
+    .sections {
+      display: flex; height: 32px; border-bottom: 1px solid var(--line); margin-left: 120px;
+    }
+    .sections div {
+      flex: 1; text-align: center; font-size: 11px; color: var(--text-dim);
+      border-right: 1px dashed var(--line); line-height: 32px;
+    }
+    .sections div.active { background: rgba(61,156,240,.15); color: var(--accent); }
+    .selection {
+      position: absolute; top: 0; bottom: 0; left: 28%; width: 18%;
+      background: rgba(61,156,240,.2); border: 1px solid var(--accent); pointer-events: none;
+    }
+    .side {
+      display: grid; grid-template-columns: 1fr 280px; gap: var(--space-3);
+    }
+    .progress {
+      height: 6px; background: var(--bg-3); border-radius: 99px; overflow: hidden;
+    }
+    .progress > i { display: block; height: 100%; width: 62%; background: var(--accent); }
+    .card-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: var(--space-3); }
+    .card {
+      border: 1px solid var(--line); border-radius: var(--radius); padding: var(--space-3); background: var(--bg-2);
+    }
+    .card h3 { margin: 0 0 6px; font-size: 14px; }
+    .demo-banner {
+      background: #1a2836; border: 1px solid var(--accent); color: var(--text-dim);
+      padding: 10px 14px; border-radius: var(--radius); margin-bottom: var(--space-4); font-size: 12px;
+    }
+    .wave {
+      height: 36px; width: 100%;
+      background: linear-gradient(180deg, transparent 40%, currentColor 40%, currentColor 60%, transparent 60%);
+      opacity: 0.35;
+    }
+    .ab { display: grid; grid-template-columns: 1fr 1fr; gap: var(--space-3); }
+    .conflict-item {
+      display: grid; grid-template-columns: 1fr 1fr 160px; gap: var(--space-3);
+      padding: var(--space-3); border: 1px solid var(--line); border-radius: var(--radius); margin-bottom: var(--space-2);
+    }
+    .empty {
+      text-align: center; padding: 48px; color: var(--text-dim); border: 1px dashed var(--line); border-radius: var(--radius);
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav">
+      <div class="brand">XF<span>Ai</span>Music</div>
+      <div class="ws-chip">
+        <span class="label">工作区</span>
+        <span class="name">星火工作室</span>
+        <span class="proj">当前工程 · 夜城脉冲_Demo</span>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">工作区</div>
+        <button type="button" class="nav-item" data-view="projects"><span class="ico">曲</span>工程</button>
+        <button type="button" class="nav-item" data-view="lexicon"><span class="ico">库</span>词库</button>
+        <button type="button" class="nav-item" data-view="members"><span class="ico">员</span>成员</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">创作</div>
+        <button type="button" class="nav-item active" data-view="studio"><span class="ico">台</span>制作台</button>
+        <button type="button" class="nav-item" data-view="generate"><span class="ico">生</span>生成</button>
+        <button type="button" class="nav-item" data-view="lyrics"><span class="ico">词</span>歌词</button>
+        <button type="button" class="nav-item" data-view="suggest"><span class="ico">理</span>乐理</button>
+        <button type="button" class="nav-item" data-view="versions"><span class="ico">版</span>版本</button>
+        <button type="button" class="nav-item" data-view="export"><span class="ico">出</span>导出</button>
+      </div>
+
+      <div class="nav-group">
+        <div class="nav-group-title">系统</div>
+        <button type="button" class="nav-item" data-view="models"><span class="ico">模</span>模型</button>
+        <button type="button" class="nav-item" data-view="settings"><span class="ico">设</span>设置</button>
+      </div>
+
+      <details class="nav-demo">
+        <summary>原型演示 ▾</summary>
+        <button type="button" class="nav-item demo" data-view="overview"><span class="ico">览</span>总览</button>
+        <button type="button" class="nav-item demo" data-view="login"><span class="ico">登</span>登录</button>
+        <button type="button" class="nav-item demo" data-view="projects-empty"><span class="ico">空</span>工程空态</button>
+        <button type="button" class="nav-item demo" data-view="regen"><span class="ico">重</span>局部重生</button>
+        <button type="button" class="nav-item demo" data-view="conflict"><span class="ico">冲</span>同步冲突</button>
+      </details>
+      <p class="hint">产品菜单与「原型演示」分离<br/>命名规范见设计文档 §8</p>
+    </aside>
+
+    <div class="main">
+      <header class="topbar">
+        <div class="crumb" id="crumb">夜城脉冲_Demo / <strong>制作台</strong></div>
+        <div class="spacer"></div>
+        <span class="tag ok">编辑锁：你持有中</span>
+        <div class="dropdown">
+          <button type="button" class="btn" id="userMenuBtn">陈制作 ▾</button>
+          <div class="menu" id="userMenu" hidden>
+            <div>账户设置</div>
+            <div class="on">切换工作区：星火工作室</div>
+            <div>退出登录</div>
+          </div>
+        </div>
+      </header>
+
+      <!-- OVERVIEW -->
+      <section class="view" id="view-overview">
+        <div class="demo-banner">
+          导航已重做：左侧为<strong>产品菜单</strong>（工作区 / 创作 / 系统），命名统一为二字词；登录、空态、冲突等收进底部「原型演示」。当前态：高亮 + 左侧色条。
+        </div>
+        <div class="panel">
+          <h2>菜单命名规范</h2>
+          <p class="sub">产品侧栏只用下列名称（勿再用「主舞台 / 队列 / DAW 包」等混杂叫法）</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>分组</th><th>菜单名</th><th>对应能力</th></tr></thead>
+              <tbody>
+                <tr><td>工作区</td><td>工程 / 词库 / 成员</td><td>列表、词典资产、权限</td></tr>
+                <tr><td>创作</td><td>制作台 / 生成 / 歌词 / 乐理 / 版本 / 导出</td><td>时间轴、AI 音频、写词、建议、变体、DAW 包</td></tr>
+                <tr><td>系统</td><td>模型 / 设置</td><td>云端·本地·NVIDIA 运行时；偏好与关于</td></tr>
+                <tr><td>制作台</td><td>工具条「AI」</td><td>能力选择器：生成/歌词/乐理/重生/词库</td></tr>
+                <tr><td>非菜单</td><td>局部重生、同步冲突</td><td>制作台内面板 / 模态，不进一级导航</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- LOGIN -->
+      <section class="view" id="view-login">
+        <div class="panel" style="max-width:420px;margin:40px auto;">
+          <h2>登录</h2>
+          <p class="sub">进入星火工作室工作区</p>
+          <div class="field error" style="margin-bottom:12px;">
+            <label>邮箱</label>
+            <input value="chen@" />
+            <span class="err">请输入有效邮箱地址</span>
+          </div>
+          <div class="field" style="margin-bottom:12px;">
+            <label>密码</label>
+            <input type="password" value="********" />
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary">登录</button>
+            <button type="button" class="btn ghost">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- MEMBERS -->
+      <section class="view" id="view-members">
+        <div class="panel">
+          <div class="row">
+            <button type="button" class="btn ghost">← 返回工程列表</button>
+            <h2 style="margin:0;">成员</h2>
+          </div>
+          <p class="sub">角色：Owner 可改成员；Editor 可编辑；Viewer 只读</p>
+          <div class="row">
+            <div class="field">
+              <label>邀请邮箱</label>
+              <input placeholder="name@studio.com" />
+            </div>
+            <div>
+              <label style="display:block;color:var(--text-dim);font-size:12px;margin-bottom:4px;">角色</label>
+              <div class="select-open">
+                <div class="hd">Editor ▾（展开示范）</div>
+                <div class="opt">Owner</div>
+                <div class="opt on">Editor</div>
+                <div class="opt">Viewer</div>
+              </div>
+            </div>
+            <button type="button" class="btn primary" style="align-self:flex-end;">发送邀请</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>成员</th><th>角色</th><th>状态</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>陈制作</td><td><span class="tag ok">Owner</span></td><td>活跃</td><td>—</td></tr>
+                <tr><td>2</td><td>林编曲</td><td>Editor</td><td>活跃</td><td><button class="btn">改角色</button></td></tr>
+                <tr><td>3</td><td>周混音</td><td>Editor</td><td>邀请中</td><td><button class="btn">改角色</button></td></tr>
+                <tr><td>4</td><td>客户-A</td><td>Viewer</td><td>活跃</td><td><button class="btn">改角色</button></td></tr>
+                <tr><td>5</td><td>实习-小王</td><td>Viewer</td><td>活跃</td><td><button class="btn danger">移除</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </section>
+
+      <!-- PROJECTS -->
+      <section class="view" id="view-projects">
+        <div class="panel">
+          <h2>工程</h2>
+          <p class="sub">星火工作室 · 管理 AI 前半段工程</p>
+          <div class="row">
+            <input placeholder="搜索工程名称 / 风格…" style="flex:1;min-width:200px;background:var(--bg-0);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:7px 10px;" />
+            <button type="button" class="btn">高级搜索 ▾</button>
+            <div class="pill-tabs">
+              <button type="button" class="btn active">表视图</button>
+              <button type="button" class="btn">卡视图</button>
+            </div>
+            <button type="button" class="btn">列设置</button>
+            <button type="button" class="btn danger">批量删除</button>
+            <button type="button" class="btn primary">新建工程</button>
+          </div>
+          <div class="table-wrap">
+            <table>
+              <thead>
+                <tr>
+                  <th><input type="checkbox" checked /></th>
+                  <th>#</th>
+                  <th>工程名 ↕</th>
+                  <th>BPM</th>
+                  <th>调性</th>
+                  <th>风格</th>
+                  <th>变体数</th>
+                  <th>更新</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr><td><input type="checkbox" checked /></td><td>1</td><td>夜城脉冲_Demo</td><td>128</td><td>Am</td><td>电子/暗波</td><td>6</td><td>今天 14:20</td><td><button class="btn primary">打开</button></td></tr>
+                <tr><td><input type="checkbox" /></td><td>2</td><td>广告_15s卡点</td><td>100</td><td>C</td><td>流行</td><td>3</td><td>昨天</td><td><button class="btn primary">打开</button></td></tr>
+                <tr><td><input type="checkbox" /></td><td>3</td><td>游戏Boss_主题</td><td>140</td><td>Dm</td><td>管弦+电子</td><td>8</td><td>07-14</td><td><button class="btn primary">打开</button></td></tr>
+                <tr><td><input type="checkbox" checked /></td><td>4</td><td>民谣_雨夜</td><td>78</td><td>G</td><td>原声</td><td>5</td><td>07-12</td><td><button class="btn primary">打开</button></td></tr>
+                <tr><td><input type="checkbox" /></td><td>5</td><td>LoFi_学习BGM</td><td>85</td><td>F</td><td>LoFi</td><td>4</td><td>07-10</td><td><button class="btn primary">打开</button></td></tr>
+                <tr><td><input type="checkbox" /></td><td>6</td><td>预告片_张力</td><td>110</td><td>Em</td><td>Trailer</td><td>7</td><td>07-08</td><td><button class="btn primary">打开</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row" style="justify-content:space-between;margin-top:12px;">
+            <span class="sub" style="margin:0;">已选 2 项 · 共 28 个工程</span>
+            <div class="row" style="margin:0;">
+              <button type="button" class="btn">上一页</button>
+              <span class="tag">1 / 5</span>
+              <button type="button" class="btn">下一页</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- EMPTY -->
+      <section class="view" id="view-projects-empty">
+        <div class="panel">
+          <h2>工程</h2>
+          <p class="sub">空态示范（非侧栏正式菜单项）</p>
+          <div class="empty">
+            <p>还没有工程</p>
+            <p>创建第一个工程，开始 AI 制作台工作流</p>
+            <button type="button" class="btn primary">新建工程</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- STUDIO -->
+      <section class="view active" id="view-studio">
+        <div class="studio">
+          <div class="row">
+            <button type="button" class="btn ghost">← 工程列表</button>
+            <strong>夜城脉冲_Demo</strong>
+            <span class="tag">128 BPM · Am · 电子/暗波</span>
+            <div class="spacer"></div>
+            <div class="transport">
+              <button type="button" class="btn">❚❚</button>
+              <button type="button" class="btn primary">▶</button>
+              <button type="button" class="btn">⏹</button>
+              <span class="time">01:12.4 / 02:45.0</span>
+            </div>
+            <button type="button" class="btn primary" title="打开 AI 能力选择器">AI</button>
+            <button type="button" class="btn">生成</button>
+            <button type="button" class="btn">版本</button>
+            <button type="button" class="btn">导出</button>
+            <span class="tag ok">运行时 · NVIDIA NIM</span>
+          </div>
+          <div class="panel" style="padding:12px;margin:0;">
+            <div class="row" style="margin:0;">
+              <strong>AI 能力</strong>
+              <span class="sub" style="margin:0;">在此体验（亦可从侧栏进入）</span>
+            </div>
+            <div class="row" style="margin:8px 0 0;">
+              <button type="button" class="btn primary">生成音乐</button>
+              <button type="button" class="btn">写歌词</button>
+              <button type="button" class="btn">乐理建议</button>
+              <button type="button" class="btn">局部重生</button>
+              <button type="button" class="btn">词库扩写</button>
+              <button type="button" class="btn ghost">配置模型 →</button>
+            </div>
+          </div>
+          <div class="timeline">
+            <div class="sections">
+              <div>Intro</div>
+              <div class="active">Verse</div>
+              <div>Pre</div>
+              <div>Chorus</div>
+              <div>Bridge</div>
+              <div>Outro</div>
+            </div>
+            <div class="ruler">
+              <div class="meta" style="padding:0 8px;line-height:28px;color:var(--text-dim);">段落 / 轨</div>
+              <div class="marks"><span>1</span><span>2</span><span>3</span><span>4</span><span>5</span><span>6</span><span>7</span><span>8</span></div>
+            </div>
+            <div class="track">
+              <div class="meta"><span style="color:var(--track-drums)">●</span> 鼓 <button class="btn" style="padding:2px 6px;">M</button><button class="btn" style="padding:2px 6px;">S</button></div>
+              <div class="lane"><div class="clip" style="left:2%;width:90%;background:var(--track-drums);">Drums</div><div class="selection"></div></div>
+            </div>
+            <div class="track">
+              <div class="meta"><span style="color:var(--track-bass)">●</span> 贝斯 <button class="btn" style="padding:2px 6px;">M</button><button class="btn" style="padding:2px 6px;">S</button></div>
+              <div class="lane"><div class="clip" style="left:8%;width:82%;background:var(--track-bass);">Bass</div></div>
+            </div>
+            <div class="track">
+              <div class="meta"><span style="color:var(--track-vox)">●</span> 人声 <button class="btn" style="padding:2px 6px;">M</button><button class="btn" style="padding:2px 6px;">S</button></div>
+              <div class="lane"><div class="clip" style="left:18%;width:55%;background:var(--track-vox);">Vocals</div></div>
+            </div>
+            <div class="track">
+              <div class="meta"><span style="color:var(--track-other)">●</span> 其它 <button class="btn" style="padding:2px 6px;">M</button><button class="btn" style="padding:2px 6px;">S</button></div>
+              <div class="lane"><div class="clip" style="left:5%;width:88%;background:var(--track-other);">FX / Pad</div></div>
+            </div>
+          </div>
+          <p class="sub" style="margin:0;">蓝色半透明区 = 时间选区（局部重生范围）· 当前段落高亮 Verse</p>
+        </div>
+      </section>
+
+      <!-- GENERATE -->
+      <section class="view" id="view-generate">
+        <div class="side">
+          <div class="panel">
+            <h2>生成</h2>
+            <p class="sub">经模型适配层 · 默认真三方 API</p>
+            <div class="field" style="margin-bottom:10px;"><label>描述</label><textarea rows="4">暗波电子，城市夜景，副歌更有冲击力，留人声空间</textarea></div>
+            <div class="row">
+              <div class="field"><label>BPM</label><input value="128" /></div>
+              <div class="field"><label>调性</label><input value="Am" /></div>
+              <div class="field"><label>时长</label><input value="2:45" /></div>
+            </div>
+            <div class="field" style="margin-bottom:10px;">
+              <label>本次运行时</label>
+              <div class="select-open">
+                <div class="hd">NVIDIA · NIM ▾</div>
+                <div class="opt">云端 · 默认音乐 API</div>
+                <div class="opt">本地 · 127.0.0.1:8000</div>
+                <div class="opt on">NVIDIA · NIM</div>
+              </div>
+            </div>
+            <div class="row">
+              <button type="button" class="btn primary">开始生成</button>
+              <button type="button" class="btn">取消任务</button>
+            </div>
+            <div style="margin-top:16px;">
+              <div class="row"><span>队列任务 #4821</span><span class="tag warn">生成中 62%</span></div>
+              <div class="progress"><i></i></div>
+              <p class="sub">失败时可重试 · 错误码可复制（示范） request_id=gen_9f2a</p>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>离线拦截</h2>
+            <p class="sub">错误态示范</p>
+            <p class="err">当前离线，无法发起 AI 生成。工程编辑与试听仍可用。</p>
+            <button type="button" class="btn">重试网络检测</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- REGEN -->
+      <section class="view" id="view-regen">
+        <div class="panel">
+          <div class="row">
+            <button type="button" class="btn ghost">← 返回制作台</button>
+            <h2 style="margin:0;">局部重生成</h2>
+          </div>
+          <p class="sub">段落 + 时间选区 + 分轨勾选（P0）</p>
+          <div class="row">
+            <div>
+              <label style="display:block;color:var(--text-dim);font-size:12px;margin-bottom:4px;">范围模式</label>
+              <div class="select-open">
+                <div class="hd">时间选区 ▾</div>
+                <div class="opt">整段：Verse</div>
+                <div class="opt on">时间选区（01:08–01:32）</div>
+              </div>
+            </div>
+            <div class="field"><label>影响的轨</label>
+              <div class="row" style="margin:0;">
+                <label><input type="checkbox" checked /> 鼓</label>
+                <label><input type="checkbox" /> 贝斯</label>
+                <label><input type="checkbox" checked /> 人声</label>
+                <label><input type="checkbox" /> 其它</label>
+              </div>
+            </div>
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary">重生成所选</button>
+            <button type="button" class="btn">取消</button>
+            <span class="err">（负面示范）若未勾选任何轨：请至少选择一条轨道</span>
+          </div>
+        </div>
+      </section>
+
+      <!-- VERSIONS -->
+      <section class="view" id="view-versions">
+        <div class="panel">
+          <h2>版本</h2>
+          <p class="sub">≥5 变体 · A/B 对比 · 按轨/段合并</p>
+          <div class="table-wrap" style="margin-bottom:16px;">
+            <table>
+              <thead><tr><th>#</th><th>变体</th><th>来源</th><th>收藏</th><th>操作</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>v1 初稿</td><td>生成</td><td>☆</td><td><button class="btn">设为当前</button></td></tr>
+                <tr><td>2</td><td>v2 副歌加强</td><td>局部重生</td><td>★</td><td><button class="btn primary">当前</button></td></tr>
+                <tr><td>3</td><td>v3 无人声床</td><td>分轨重生</td><td>☆</td><td><button class="btn">设为当前</button></td></tr>
+                <tr><td>4</td><td>v4 客户向</td><td>合并</td><td>★</td><td><button class="btn">设为当前</button></td></tr>
+                <tr><td>5</td><td>v5 备份_0716</td><td>快照回放</td><td>☆</td><td><button class="btn">设为当前</button></td></tr>
+                <tr><td>6</td><td>v6 实验鼓点</td><td>生成</td><td>☆</td><td><button class="btn">设为当前</button></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <h2 style="font-size:14px;">A / B 对比试听</h2>
+          <div class="ab">
+            <div class="card"><h3>A · v2 副歌加强</h3><div class="wave" style="color:var(--accent)"></div><button class="btn">试听 A</button></div>
+            <div class="card"><h3>B · v4 客户向</h3><div class="wave" style="color:var(--accent-2)"></div><button class="btn">试听 B</button></div>
+          </div>
+          <h2 style="font-size:14px;margin-top:16px;">按轨 / 段合并 → 新变体</h2>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>片段</th><th>取自 A</th><th>取自 B</th></tr></thead>
+              <tbody>
+                <tr><td>鼓 · 全曲</td><td><input type="radio" name="m1" checked /></td><td><input type="radio" name="m1" /></td></tr>
+                <tr><td>人声 · Chorus</td><td><input type="radio" name="m2" /></td><td><input type="radio" name="m2" checked /></td></tr>
+                <tr><td>贝斯 · Verse</td><td><input type="radio" name="m3" checked /></td><td><input type="radio" name="m3" /></td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn primary">合并为新变体</button>
+            <button type="button" class="btn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- CONFLICT -->
+      <section class="view" id="view-conflict">
+        <div class="panel">
+          <h2>同步冲突 · 逐项选择</h2>
+          <p class="sub">已阻止盲目同步 · 解决全部项前不会覆盖云端</p>
+          <div class="conflict-item">
+            <div><strong>字段：BPM</strong><br/><span class="sub">本地 130 · 云端 128</span></div>
+            <div class="row"><label><input type="radio" name="c1" /> 本地</label><label><input type="radio" name="c1" checked /> 云端</label></div>
+            <span class="tag">片段级 N/A</span>
+          </div>
+          <div class="conflict-item">
+            <div><strong>片段：人声 Verse</strong><br/><span class="sub">本地改于离线 22:10 · 云端改于 21:55</span></div>
+            <div class="row"><label><input type="radio" name="c2" checked /> 本地</label><label><input type="radio" name="c2" /> 云端</label></div>
+            <span class="tag warn">音频冲突</span>
+          </div>
+          <div class="conflict-item">
+            <div><strong>字段：工程名</strong><br/><span class="sub">本地「夜城脉冲_Demo2」· 云端「夜城脉冲_Demo」</span></div>
+            <div class="row"><label><input type="radio" name="c3" /> 本地</label><label><input type="radio" name="c3" /> 云端</label></div>
+            <span class="err">未选择</span>
+          </div>
+          <div class="row">
+            <button type="button" class="btn primary">提交解决并同步</button>
+            <button type="button" class="btn">取消（保留本地草稿）</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- EXPORT -->
+      <section class="view" id="view-export">
+        <div class="panel">
+          <div class="row">
+            <button type="button" class="btn ghost">← 返回制作台</button>
+            <h2 style="margin:0;">导出</h2>
+          </div>
+          <p class="sub">预览清单后下载 · 缺项会标明</p>
+          <div class="table-wrap">
+            <table>
+              <thead><tr><th>#</th><th>文件</th><th>状态</th><th>说明</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>master.wav</td><td><span class="tag ok">就绪</span></td><td>整曲</td></tr>
+                <tr><td>2</td><td>master.mp3</td><td><span class="tag ok">就绪</span></td><td>整曲预览</td></tr>
+                <tr><td>3</td><td>stem_drums.wav</td><td><span class="tag ok">就绪</span></td><td>分轨</td></tr>
+                <tr><td>4</td><td>stem_bass.wav</td><td><span class="tag ok">就绪</span></td><td>分轨</td></tr>
+                <tr><td>5</td><td>stem_vocals.wav</td><td><span class="tag ok">就绪</span></td><td>分轨</td></tr>
+                <tr><td>6</td><td>stem_other.wav</td><td><span class="tag warn">缺失</span></td><td>将跳过并在清单标注</td></tr>
+                <tr><td>7</td><td>melody.mid</td><td><span class="tag ok">就绪</span></td><td>MIDI</td></tr>
+                <tr><td>8</td><td>project_meta.json</td><td><span class="tag ok">就绪</span></td><td>BPM/调性/段落时间码</td></tr>
+                <tr><td>9</td><td>lyrics.json</td><td><span class="tag ok">就绪</span></td><td>分段歌词</td></tr>
+                <tr><td>10</td><td>lyrics.lrc</td><td><span class="tag ok">就绪</span></td><td>时间码歌词</td></tr>
+              </tbody>
+            </table>
+          </div>
+          <div class="row" style="margin-top:12px;">
+            <button type="button" class="btn primary">打包并下载</button>
+            <button type="button" class="btn">取消</button>
+          </div>
+        </div>
+      </section>
+
+      <!-- LYRICS -->
+      <section class="view" id="view-lyrics">
+        <div class="side">
+          <div class="panel">
+            <div class="row">
+              <button type="button" class="btn ghost">← 返回制作台</button>
+              <h2 style="margin:0;">歌词</h2>
+              <span class="tag ok">与 Verse 段落联动</span>
+            </div>
+            <p class="sub">AI 生成 / 按段改写 · 采纳进当前变体</p>
+            <div class="field" style="margin-bottom:10px;"><label>创作 Brief</label>
+              <textarea rows="3">夜城、霓虹、孤独但向前；副歌短句好唱；中文；押韵 aabb</textarea>
+            </div>
+            <div class="row">
+              <button type="button" class="btn primary">生成全歌词</button>
+              <button type="button" class="btn">仅重写当前段</button>
+              <div class="select-open" style="min-width:160px;">
+                <div class="hd">重生模式 ▾</div>
+                <div class="opt">只改词</div>
+                <div class="opt">只改声</div>
+                <div class="opt on">词+声</div>
+              </div>
+            </div>
+            <div class="table-wrap" style="margin-top:12px;">
+              <table>
+                <thead><tr><th>段落</th><th>歌词</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>Intro</td><td>（器乐）</td><td><button class="btn">改写</button></td></tr>
+                  <tr style="background:rgba(61,156,240,.08);"><td>Verse ★</td><td>霓虹在玻璃上碎成雨<br/>我把心跳调成夜的频率</td><td><button class="btn primary">改写</button></td></tr>
+                  <tr><td>Pre</td><td>再靠近一步就天亮</td><td><button class="btn">改写</button></td></tr>
+                  <tr><td>Chorus</td><td>跑出城墙 别回头望<br/>灯光都替我鼓掌</td><td><button class="btn">改写</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="row" style="margin-top:12px;">
+              <button type="button" class="btn primary">采纳进工程</button>
+              <button type="button" class="btn">取消</button>
+              <span class="err">敏感词示范：命中时拦截并提示，不静默写入</span>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>空态 / 加载</h2>
+            <div class="empty" style="padding:24px;">尚无歌词<br/><button class="btn primary" style="margin-top:8px;">用 AI 生成</button></div>
+            <p class="sub" style="margin-top:12px;">加载中… Job #lyrics_221</p>
+            <div class="progress"><i style="width:40%"></i></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- LEXICON -->
+      <section class="view" id="view-lexicon">
+        <div class="panel">
+          <h2>词库</h2>
+          <p class="sub">押韵 · 意象 · 曲风术语 · 工作室 Prompt/禁忌 · 检索可离线缓存 · AI 扩写需联网</p>
+          <div class="row">
+            <div class="pill-tabs">
+              <button type="button" class="btn active">押韵</button>
+              <button type="button" class="btn">意象</button>
+              <button type="button" class="btn">曲风</button>
+              <button type="button" class="btn">Prompt/禁忌</button>
+            </div>
+            <input placeholder="输入字词，如：光" style="flex:1;min-width:160px;background:var(--bg-0);border:1px solid var(--line);color:var(--text);border-radius:var(--radius);padding:7px 10px;" />
+            <button type="button" class="btn">检索</button>
+            <button type="button" class="btn primary">AI 扩写词簇</button>
+            <button type="button" class="btn">新建词条</button>
+          </div>
+          <div class="grid-2">
+            <div class="table-wrap">
+              <table>
+                <thead><tr><th>#</th><th>候选</th><th>韵脚</th><th>操作</th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>光芒</td><td>ang</td><td><button class="btn">插入词面板</button></td></tr>
+                  <tr><td>2</td><td>天亮</td><td>ang</td><td><button class="btn">插入词面板</button></td></tr>
+                  <tr><td>3</td><td>城墙</td><td>ang</td><td><button class="btn">插入词面板</button></td></tr>
+                  <tr><td>4</td><td>方向</td><td>ang</td><td><button class="btn">插入词面板</button></td></tr>
+                  <tr><td>5</td><td>声响</td><td>ang</td><td><button class="btn">插入词面板</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="card">
+              <h3>Prompt 模板（展开 Select）</h3>
+              <div class="select-open" style="margin-bottom:10px;">
+                <div class="hd">星火暗波厂牌腔 ▾</div>
+                <div class="opt on">星火暗波厂牌腔</div>
+                <div class="opt">广告干净人声</div>
+                <div class="opt">游戏史诗管弦</div>
+              </div>
+              <p class="sub">禁忌：血腥详细描写；竞品曲名</p>
+              <div class="row">
+                <button type="button" class="btn primary">保存模板</button>
+                <button type="button" class="btn">取消</button>
+              </div>
+              <p class="err" style="margin-top:8px;">Viewer 不可编辑词库（权限示范）</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SUGGEST -->
+      <section class="view" id="view-suggest">
+        <div class="panel">
+          <div class="row">
+            <button type="button" class="btn ghost">← 返回制作台</button>
+            <h2 style="margin:0;">乐理</h2>
+          </div>
+          <p class="sub">AI 草案 → 用户采纳才写入时间轴 / MIDI</p>
+          <div class="grid-2">
+            <div class="card">
+              <h3>曲式建议 form.suggest</h3>
+              <p>Intro 8 · Verse 16 · Pre 8 · Chorus 16 · Verse 16 · Chorus 16 · Outro 8（小节）</p>
+              <div class="row">
+                <button type="button" class="btn primary">采纳到时间轴</button>
+                <button type="button" class="btn">取消</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>和弦 harmony.suggest</h3>
+              <p>Am – F – C – G · 副歌 Am – G – F – E</p>
+              <div class="row">
+                <button type="button" class="btn primary">采纳为和弦 MIDI</button>
+                <button type="button" class="btn">取消</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>旋律 melody.suggest</h3>
+              <div class="wave" style="color:var(--accent-2)"></div>
+              <div class="row" style="margin-top:8px;">
+                <button type="button" class="btn">试听草案</button>
+                <button type="button" class="btn primary">采纳主旋律 MIDI</button>
+                <button type="button" class="btn">取消</button>
+              </div>
+            </div>
+            <div class="card">
+              <h3>未就绪 / 错误</h3>
+              <p class="err">离线无法请求建议。请联网后重试。</p>
+              <button type="button" class="btn">重试</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- MODELS -->
+      <section class="view" id="view-models">
+        <div class="panel">
+          <h2>模型</h2>
+          <p class="sub">配置 AI 从哪跑：云端 API · 本地/内网推理 · NVIDIA（NIM）。测通后可绑定到生成/歌词/乐理等能力。</p>
+          <div class="pill-tabs" style="margin-bottom:16px;">
+            <button type="button" class="btn">云端</button>
+            <button type="button" class="btn">本地</button>
+            <button type="button" class="btn active">NVIDIA NIM</button>
+            <button type="button" class="btn">NVIDIA 本地 GPU</button>
+          </div>
+          <div class="grid-2">
+            <div class="card">
+              <h3>NVIDIA NIM（nvidia.nim）</h3>
+              <p class="sub">云端或可部署 Inference Microservices</p>
+              <div class="field" style="margin-bottom:8px;"><label>NIM Endpoint</label><input value="https://integrate.api.nvidia.com/v1" /></div>
+              <div class="field" style="margin-bottom:8px;"><label>API Key</label><input type="password" value="********" /></div>
+              <div class="field" style="margin-bottom:8px;"><label>默认 LLM（歌词/乐理）</label>
+                <div class="select-open">
+                  <div class="hd">meta/llama-3.1-70b-instruct ▾</div>
+                  <div class="opt on">meta/llama-3.1-70b-instruct</div>
+                  <div class="opt">nvidia/llama-3.1-nemotron-70b-instruct</div>
+                </div>
+              </div>
+              <div class="row">
+                <button type="button" class="btn primary">测通 NIM</button>
+                <button type="button" class="btn">保存</button>
+                <span class="tag ok">延迟 420ms</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>NVIDIA 本地 GPU（nvidia.local）</h3>
+              <p class="sub">本机/内网 NVIDIA 卡 · TensorRT / TensorRT-LLM / 自托管</p>
+              <div class="field" style="margin-bottom:8px;"><label>推理 Endpoint</label><input value="http://127.0.0.1:9000/v1" /></div>
+              <div class="field" style="margin-bottom:8px;"><label>设备</label><input value="CUDA:0 · RTX 检测成功" readonly /></div>
+              <div class="row">
+                <button type="button" class="btn primary">测通 GPU</button>
+                <button type="button" class="btn">保存</button>
+                <span class="tag warn">需本机/内网服务在线</span>
+              </div>
+            </div>
+            <div class="card">
+              <h3>能力绑定</h3>
+              <div class="table-wrap">
+                <table>
+                  <thead><tr><th>能力</th><th>运行时</th><th>模型</th></tr></thead>
+                  <tbody>
+                    <tr><td>生成音乐</td><td>云端</td><td>music-api-default</td></tr>
+                    <tr><td>歌词生成</td><td>NVIDIA NIM</td><td>llama-3.1-70b</td></tr>
+                    <tr><td>乐理建议</td><td>NVIDIA 本地 GPU</td><td>trt-llm-nemotron</td></tr>
+                    <tr><td>词库扩写</td><td>本地</td><td>studio-llm:8000</td></tr>
+                  </tbody>
+                </table>
+              </div>
+              <p class="err" style="margin-top:8px;">运行时未测通：阻止开跑并提示切换，不静默降级</p>
+            </div>
+            <div class="card">
+              <h3>云端 · 通用本地</h3>
+              <p class="sub">云端：第三方音乐/LLM API（Key 仅服务端）</p>
+              <span class="tag ok">云端已连接</span>
+              <div class="field" style="margin:10px 0 8px;"><label>通用本地 Base URL</label><input value="http://127.0.0.1:8000/v1" /></div>
+              <button type="button" class="btn">测通本地</button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- SETTINGS -->
+      <section class="view" id="view-settings">
+        <div class="grid-2">
+          <div class="panel">
+            <h2>设置</h2>
+            <p class="sub">主路径相关偏好 · 持久化</p>
+            <div class="field" style="margin-bottom:10px;"><label>默认导出</label>
+              <div class="select-open">
+                <div class="hd">WAV + MP3 ▾</div>
+                <div class="opt on">WAV + MP3</div>
+                <div class="opt">仅 WAV</div>
+                <div class="opt">仅 MP3</div>
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:10px;"><label>主题</label><input value="深色工作室（默认）" readonly /></div>
+            <div class="field" style="margin-bottom:10px;"><label>试听音量</label><input type="range" min="0" max="100" value="72" /></div>
+            <div class="row">
+              <button type="button" class="btn primary">保存</button>
+              <button type="button" class="btn">取消</button>
+            </div>
+          </div>
+          <div class="panel">
+            <h2>关于</h2>
+            <p>XFAiMusicAgent <span class="tag">v0.1.0-design</span></p>
+            <p class="sub">生成内容商用声明（占位）：请在获得相应授权前勿用于未许可的商业发行。具体条款以正式法务文案为准。</p>
+            <p class="sub">可复现说明：同参数快照可回放生成；<strong>不保证比特级相同音频</strong>。</p>
+          </div>
+        </div>
+      </section>
+    </div>
+  </div>
+
+  <script>
+    const titles = {
+      overview: "原型演示 / <strong>总览</strong>",
+      login: "账户 / <strong>登录</strong>",
+      members: "工作区 / <strong>成员</strong>",
+      projects: "工作区 / <strong>工程</strong>",
+      "projects-empty": "工作区 / <strong>工程 · 空态</strong>",
+      studio: "夜城脉冲_Demo / <strong>制作台</strong>",
+      generate: "夜城脉冲_Demo / <strong>生成</strong>",
+      regen: "制作台 / <strong>局部重生</strong>",
+      versions: "夜城脉冲_Demo / <strong>版本</strong>",
+      conflict: "工程 / <strong>同步冲突</strong>",
+      export: "夜城脉冲_Demo / <strong>导出</strong>",
+      lyrics: "夜城脉冲_Demo / <strong>歌词</strong>",
+      lexicon: "工作区 / <strong>词库</strong>",
+      suggest: "夜城脉冲_Demo / <strong>乐理</strong>",
+      models: "系统 / <strong>模型</strong>",
+      settings: "系统 / <strong>设置</strong>"
+    };
+    const crumb = document.getElementById("crumb");
+    document.querySelectorAll(".nav-item[data-view]").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".nav-item[data-view]").forEach((b) => b.classList.remove("active"));
+        btn.classList.add("active");
+        const id = btn.getAttribute("data-view");
+        document.querySelectorAll(".view").forEach((v) => v.classList.remove("active"));
+        document.getElementById("view-" + id).classList.add("active");
+        crumb.innerHTML = titles[id];
+      });
+    });
+    const userMenuBtn = document.getElementById("userMenuBtn");
+    const userMenu = document.getElementById("userMenu");
+    userMenuBtn.addEventListener("click", () => {
+      userMenu.hidden = !userMenu.hidden;
+    });
+  </script>
+</body>
+</html>

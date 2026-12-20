@@ -1,0 +1,46 @@
+{
+  "rows": [
+    {
+      "name": "MusicGen health",
+      "ok": true,
+      "detail": "{'ok': True, 'mode': 'musicgen', 'model': 'facebook/musicgen-small'}"
+    },
+    {
+      "name": "登录",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "建工程",
+      "ok": true,
+      "detail": "pid=29"
+    },
+    {
+      "name": "源曲生成",
+      "ok": true,
+      "detail": "jid=29 status=succeeded"
+    },
+    {
+      "name": "进入重生页",
+      "ok": true,
+      "detail": "XFAiMusic 工作区 星火工作室 工作区 曲 工程 库 词库 员 成员 创作 台 制作台 生 生成 词 歌词 理 乐理 版 版本 出 导出 系统 模 模型"
+    },
+    {
+      "name": "重生另存 Job",
+      "ok": true,
+      "detail": "jid2=30 cap=audio.regenerate status=succeeded new_variant_id=62 ui_ok=True"
+    },
+    {
+      "name": "成功卡 UI",
+      "ok": true,
+      "detail": "ui_ok=True studio=True nvid_txt=True"
+    },
+    {
+      "name": "版本页见另存",
+      "ok": true,
+      "detail": "nvid=62"
+    }
+  ],
+  "failed": 0,
+  "pass": 8
+}

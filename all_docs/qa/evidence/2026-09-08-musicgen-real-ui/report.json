@@ -1,0 +1,69 @@
+{
+  "rows": [
+    {
+      "name": "MusicGen health 真模型",
+      "ok": true,
+      "detail": "{'ok': True, 'mode': 'musicgen', 'model': 'facebook/musicgen-small'}",
+      "ui": "—",
+      "http": "GET :8090/health",
+      "biz": "mode=musicgen 非 fixture",
+      "back": "可开跑"
+    },
+    {
+      "name": "登录",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects",
+      "ui": "/projects",
+      "http": "POST /auth/login",
+      "biz": "token",
+      "back": "工程列表"
+    },
+    {
+      "name": "建工程进制作台",
+      "ok": true,
+      "detail": "pid=24 url=http://127.0.0.1:3082/studio",
+      "ui": "制作台",
+      "http": "POST=200",
+      "biz": "pid=24",
+      "back": "锁/空资产"
+    },
+    {
+      "name": "模型页 local 测通",
+      "ok": true,
+      "detail": "status=200 ui_has_测通=True",
+      "ui": "已测通",
+      "http": "POST health=200",
+      "biz": "musicgen_local",
+      "back": "可生成"
+    },
+    {
+      "name": "生成 Job 真 MusicGen",
+      "ok": true,
+      "detail": "jid=20 status=succeeded source=musicgen_local ui_success=True err=",
+      "ui": "成功卡 / succeeded",
+      "http": "POST jobs=200 GET job",
+      "biz": "source=musicgen_local",
+      "back": "资产入库"
+    },
+    {
+      "name": "制作台可听",
+      "ok": true,
+      "detail": "assets=200 stream=200 enabled=True",
+      "ui": "ready + 启用声音 + 播放",
+      "http": "GET assets/stream",
+      "biz": "AudioAsset ready 可解码",
+      "back": "运输条可用"
+    },
+    {
+      "name": "CAP-GEN-10 PRODUCT UI",
+      "ok": true,
+      "detail": "source=musicgen_local",
+      "ui": "生成→制作台",
+      "http": "全链",
+      "biz": "真 musicgen_local",
+      "back": "出门"
+    }
+  ],
+  "pass": 7,
+  "fail": 0
+}

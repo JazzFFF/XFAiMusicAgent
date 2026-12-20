@@ -1,0 +1,662 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XFAiMusicAgent — 歌词线原型 V1（补全）</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg-0); color: var(--text); font-size: 13px; line-height: 1.45; }
+    a { color: var(--accent); text-decoration: none; }
+    .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; padding-bottom: 72px; }
+    .app.narrow { max-width: 720px; margin: 0 auto; grid-template-columns: 1fr; }
+    .app.narrow .nav { display: none; }
+    .app.narrow .mini { left: 0; }
+    .nav { background: linear-gradient(180deg, #12161c 0%, var(--bg-1) 40%); border-right: 1px solid var(--line); padding: 16px 12px; }
+    .brand { font-size: 16px; font-weight: 700; padding: 4px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .brand span { color: var(--accent-2); }
+    .nav-group-title { font-size: 10px; letter-spacing: 0.08em; color: #6a7a8c; padding: 0 10px 6px; text-transform: uppercase; }
+    .nav-item { width: 100%; display: flex; gap: 10px; text-align: left; background: transparent; border: 0; color: var(--text-dim); padding: 9px 10px; border-radius: 8px; cursor: pointer; font: inherit; margin-bottom: 2px; position: relative; }
+    .nav-item:hover { background: var(--bg-2); color: var(--text); }
+    .nav-item.active { background: rgba(34, 211, 238, 0.12); color: var(--text); font-weight: 600; }
+    .nav-item.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0; background: var(--accent); }
+    .nav-item:disabled { opacity: 0.4; cursor: not-allowed; }
+    .main { padding: 20px 24px; min-width: 0; }
+    .top { display: flex; justify-content: space-between; gap: 16px; margin-bottom: 14px; flex-wrap: wrap; align-items: flex-start; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--text-dim); margin: 4px 0 0; font-size: 12px; }
+    .demo-bar, .adapt-bar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 12px; }
+    .demo-bar { padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--bg-1); }
+    .demo-bar .grp { color: var(--text-dim); font-size: 11px; margin-right: 4px; }
+    .adapt-bar { color: var(--text-dim); font-size: 11px; }
+    .adapt-bar .w { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; cursor: pointer; }
+    .adapt-bar .w.on { border-color: var(--accent); color: var(--accent); }
+    .btn { border: 1px solid var(--line); background: var(--bg-2); color: var(--text); border-radius: var(--radius); padding: 8px 12px; font: inherit; cursor: pointer; }
+    .btn.primary { background: rgba(34, 211, 238, 0.18); border-color: var(--accent); color: var(--accent); }
+    .btn.danger { border-color: var(--danger); color: #fecaca; }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .xf-input, textarea.xf-input, .xf-select {
+      background: var(--bg-2); border: 1px solid var(--line); color: var(--text);
+      border-radius: var(--radius); padding: 8px 10px; font: inherit; width: 100%;
+    }
+    .xf-input.err, textarea.xf-input.err { border-color: var(--danger); }
+    textarea.xf-input { min-height: 72px; resize: vertical; }
+    .field-err { color: #fecaca; font-size: 12px; margin-top: 4px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin: 12px 0; align-items: center; }
+    .banner { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; background: var(--bg-2); color: var(--text-dim); }
+    .banner.err { border-color: var(--danger); color: #fecaca; }
+    .banner.warn { border-color: var(--warn); color: #fde68a; }
+    .banner.ok { border-color: var(--accent-2); color: #a7f3d0; }
+    .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 40px 24px; text-align: center; color: var(--text-dim); }
+    .empty h2 { color: var(--text); margin: 0 0 8px; font-size: 16px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: top; }
+    th { color: var(--text-dim); font-size: 11px; }
+    tr.active td { background: rgba(34, 211, 238, 0.12); }
+    tr.active td:first-child { box-shadow: inset 3px 0 0 var(--accent); }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px; border: 1px solid var(--line); color: var(--text-dim); }
+    .tag.ok { border-color: var(--accent-2); color: var(--accent-2); }
+    .grid2 { display: grid; grid-template-columns: 1.1fr 0.9fr; gap: 16px; }
+    @media (max-width: 960px) { .grid2 { grid-template-columns: 1fr; } }
+    .panel { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); padding: 14px; position: relative; }
+    .panel h3 { margin: 0 0 10px; font-size: 14px; }
+    .hit { padding: 10px; border-bottom: 1px solid var(--line); cursor: pointer; }
+    .hit:hover { background: rgba(255,255,255,0.03); }
+    .hit .sn { color: var(--text-dim); font-size: 12px; }
+    .hit mark { background: rgba(34, 211, 238, 0.25); color: var(--text); padding: 0 2px; }
+    .studio-chrome { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; color: var(--text-dim); font-size: 12px; }
+    .seek { height: 4px; background: var(--bg-3); border-radius: 2px; position: relative; flex: 1; }
+    .seek > i { position: absolute; left: 0; top: 0; bottom: 0; width: 42%; background: var(--accent); border-radius: 2px; }
+    .screen { display: none; }
+    .screen.on { display: block; }
+    .overview a { display: inline-block; margin: 0 8px 8px 0; }
+    .select-wrap { position: relative; display: inline-block; min-width: 200px; }
+    .select-trigger { display: flex; justify-content: space-between; align-items: center; gap: 8px; cursor: pointer; }
+    .select-panel {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 5;
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 8px; padding: 4px; box-shadow: 0 8px 24px rgba(0,0,0,.35);
+    }
+    .select-panel .opt { padding: 8px 10px; border-radius: 6px; cursor: pointer; color: var(--text-dim); }
+    .select-panel .opt:hover { background: var(--bg-2); color: var(--text); }
+    .select-panel .opt.on { background: rgba(34, 211, 238, 0.12); color: var(--accent); }
+    .select-panel .opt:disabled, .select-panel .opt.dis { opacity: 0.4; pointer-events: none; }
+    .menu-wrap { position: relative; display: inline-block; }
+    .menu-panel {
+      position: absolute; right: 0; top: calc(100% + 4px); z-index: 6; min-width: 160px;
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 8px; padding: 4px;
+    }
+    .menu-panel button { width: 100%; text-align: left; background: transparent; border: 0; color: var(--text); padding: 8px 10px; border-radius: 6px; font: inherit; cursor: pointer; }
+    .menu-panel button:hover { background: var(--bg-2); }
+    .menu-panel button.danger { color: #fecaca; }
+    .menu-panel hr { border: 0; border-top: 1px solid var(--line); margin: 4px 0; }
+    .toast {
+      position: fixed; right: 24px; bottom: 88px; z-index: 40;
+      background: var(--bg-1); border: 1px solid var(--accent-2); color: #a7f3d0;
+      padding: 12px 16px; border-radius: 8px; box-shadow: 0 8px 24px rgba(0,0,0,.4);
+    }
+    .mini {
+      position: fixed; left: 248px; right: 0; bottom: 0; height: 64px;
+      background: var(--bg-1); border-top: 1px solid var(--line);
+      display: none; grid-template-columns: 1.2fr 1.4fr 1fr; align-items: center; gap: 12px;
+      padding: 0 16px; z-index: 20;
+    }
+    .mini.on { display: grid; }
+    .drawer {
+      position: fixed; right: 0; top: 0; bottom: 64px; width: min(360px, 92vw); z-index: 25;
+      background: var(--bg-1); border-left: 1px solid var(--line); padding: 16px; display: none;
+    }
+    .drawer.on { display: block; }
+    .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 10px; font-size: 12px; color: var(--text-dim); }
+    .matrix td, .matrix th { font-size: 12px; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--line); padding-bottom: 0; }
+    .tab { padding: 8px 14px; border: 0; background: transparent; color: var(--text-dim); font: inherit; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tab.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    .crumb { color: var(--text-dim); font-size: 12px; margin-bottom: 8px; }
+    .crumb a { color: var(--accent); }
+    .pager { display: flex; gap: 6px; align-items: center; margin-top: 12px; color: var(--text-dim); font-size: 12px; }
+    .pager .btn { padding: 4px 10px; }
+    .pager .btn.on { border-color: var(--accent); color: var(--accent); }
+    .spinner { width: 18px; height: 18px; border: 2px solid var(--line); border-top-color: var(--accent); border-radius: 50%; display: inline-block; animation: spin 0.8s linear infinite; vertical-align: middle; margin-right: 8px; }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .modal-back { position: fixed; inset: 0; background: rgba(0,0,0,.55); display: none; place-items: center; z-index: 50; }
+    .modal-back.on { display: grid; }
+    .modal { width: min(400px, 92vw); background: var(--bg-1); border: 1px solid var(--line); border-radius: 10px; padding: 18px; }
+    .modal h3 { margin: 0 0 8px; }
+    .skel { height: 12px; background: linear-gradient(90deg, var(--bg-3), var(--bg-2), var(--bg-3)); border-radius: 4px; margin: 8px 0; }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="nav">
+      <div class="brand">XFAi<span>Music</span></div>
+      <div class="nav-group-title">工作区</div>
+      <button type="button" class="nav-item" disabled>工程</button>
+      <button type="button" class="nav-item" disabled>词库</button>
+      <div class="nav-group-title">创作</div>
+      <button type="button" class="nav-item" data-jump="follow">制作台</button>
+      <button type="button" class="nav-item" data-jump="listen">音乐</button>
+      <button type="button" class="nav-item" disabled>生成</button>
+      <button type="button" class="nav-item active" data-jump="workshop">歌词</button>
+      <div class="nav-group-title">系统</div>
+      <button type="button" class="nav-item" disabled>设置</button>
+    </aside>
+    <main class="main">
+      <div class="adapt-bar">自适应 <span class="w on" data-w="wide">宽 ≥960</span> <span class="w" data-w="narrow">窄 720</span></div>
+      <div class="demo-bar">
+        <span class="grp">总览</span>
+        <button type="button" class="btn" data-screen="overview">总览</button>
+        <span class="grp">工坊</span>
+        <button type="button" class="btn" data-screen="noproj">无工程</button>
+        <button type="button" class="btn" data-screen="empty">空态</button>
+        <button type="button" class="btn" data-screen="brief">brief 空</button>
+        <button type="button" class="btn" data-screen="loading">生成中</button>
+        <button type="button" class="btn" data-screen="workshop">段落表</button>
+        <button type="button" class="btn" data-screen="rewrite">按段改写</button>
+        <button type="button" class="btn" data-screen="error">错误族</button>
+        <span class="grp">搜词</span>
+        <button type="button" class="btn" data-screen="search">命中</button>
+        <button type="button" class="btn" data-screen="search-empty">无结果</button>
+        <button type="button" class="btn" data-screen="search-qempty">空查询</button>
+        <span class="grp">跟唱</span>
+        <button type="button" class="btn" data-screen="follow">制作台</button>
+        <button type="button" class="btn" data-screen="follow-pause">暂停冻结</button>
+        <button type="button" class="btn" data-screen="listen">听歌抽屉</button>
+        <button type="button" class="btn" data-screen="nolyrics">无词空态</button>
+        <button type="button" class="btn" data-screen="no-tl">无时间轴</button>
+        <span class="grp">其它</span>
+        <button type="button" class="btn" data-screen="jump">命中跳转</button>
+        <button type="button" class="btn" data-screen="viewer">Viewer 只读</button>
+        <button type="button" class="btn" data-screen="floats">下拉/菜单</button>
+        <button type="button" class="btn" data-screen="modal">清空确认</button>
+      </div>
+
+      <!-- OVERVIEW -->
+      <section class="screen on" id="overview">
+        <h1>歌词线视觉 · V-Scope V2 补全</h1>
+        <p class="sub">对齐 inventory S-LYRIC / FOLLOW / SEARCH · nav-form 展开态 · 宽窄自适应</p>
+        <div class="panel" style="margin-top:14px">
+          <h3>必画清单（本包）</h3>
+          <div class="overview">
+            <a href="#" data-screen="noproj">无工程</a>
+            <a href="#" data-screen="empty">工坊空态</a>
+            <a href="#" data-screen="brief">brief 校验</a>
+            <a href="#" data-screen="loading">生成中</a>
+            <a href="#" data-screen="workshop">段落表+采纳 toast</a>
+            <a href="#" data-screen="rewrite">按段改写+Select 展开</a>
+            <a href="#" data-screen="error">错误族</a>
+            <a href="#" data-screen="search">搜词命中</a>
+            <a href="#" data-screen="search-empty">无结果+全网禁用</a>
+            <a href="#" data-screen="search-qempty">空查询</a>
+            <a href="#" data-screen="follow">制作台跟唱</a>
+            <a href="#" data-screen="follow-pause">暂停高亮冻结</a>
+            <a href="#" data-screen="listen">听歌词抽屉</a>
+            <a href="#" data-screen="nolyrics">无词空态 CTA</a>
+            <a href="#" data-screen="no-tl">无时间轴</a>
+            <a href="#" data-screen="jump">搜词命中跳转</a>
+            <a href="#" data-screen="viewer">Viewer 只读</a>
+            <a href="#" data-screen="floats">⋯菜单展开</a>
+            <a href="#" data-screen="modal">清空 Modal</a>
+          </div>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <h3>状态矩阵（实现验收对照）</h3>
+          <table class="matrix">
+            <thead><tr><th>场景</th><th>UI</th><th>码/文案</th></tr></thead>
+            <tbody>
+              <tr><td>无 project</td><td>禁用生成</td><td>PROJECT_REQUIRED</td></tr>
+              <tr><td>brief 空</td><td>字段红框</td><td>BRIEF_EMPTY</td></tr>
+              <tr><td>离线 AI</td><td>错误条</td><td>OFFLINE_AI_BLOCKED</td></tr>
+              <tr><td>无 runtime</td><td>警告条</td><td>LYRICS_RUNTIME_DISABLED</td></tr>
+              <tr><td>无时间轴</td><td>静态词</td><td>LYRICS_NO_TIMELINE</td></tr>
+              <tr><td>全网搜词</td><td>disabled</td><td>PARTNER_LYRIC_DISABLED</td></tr>
+              <tr><td>空查询</td><td>引导</td><td>QUERY_EMPTY</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="sub" style="margin-top:12px">未画：全网搜词通、K 歌评分、LRC 导入主路径、转换、酷狗皮肤</p>
+      </section>
+
+      <!-- NO PROJECT -->
+      <section class="screen" id="noproj">
+        <div class="top">
+          <div><h1>歌词</h1><p class="sub">S-LYRIC-01 / SC-LYRIC-04</p></div>
+          <button type="button" class="btn">← 制作台</button>
+        </div>
+        <div class="banner err">PROJECT_REQUIRED · 请先打开工程后再写词</div>
+        <div class="empty">
+          <h2>未选择工程</h2>
+          <p>从「工程」打开一个项目，或新建后再生成歌词。</p>
+          <button type="button" class="btn primary" style="margin-top:12px">去工程列表</button>
+        </div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" disabled>生成全歌词</button>
+          <button type="button" class="btn" disabled>采纳进工程</button>
+        </div>
+      </section>
+
+      <!-- EMPTY -->
+      <section class="screen" id="empty">
+        <div class="top">
+          <div><h1>歌词</h1><p class="sub">星火工作室 / 夜城演示工程 · 尚无已采纳词</p></div>
+          <button type="button" class="btn">← 制作台</button>
+        </div>
+        <div class="empty">
+          <h2>尚无歌词</h2>
+          <p>用 AI 按 brief 生成全文，或手填段落后再采纳（直接覆盖）。</p>
+          <button type="button" class="btn primary" style="margin-top:12px">用 AI 生成</button>
+        </div>
+        <label class="sub">Brief</label>
+        <textarea class="xf-input">夜城、霓虹；中文；押韵 aabb</textarea>
+      </section>
+
+      <!-- BRIEF EMPTY -->
+      <section class="screen" id="brief">
+        <div class="top"><div><h1>歌词</h1><p class="sub">表单校验 · SC-LYRIC-03</p></div></div>
+        <label class="sub">Brief</label>
+        <textarea class="xf-input err" placeholder="请输入主题 / 情绪 / 押韵要求"></textarea>
+        <div class="field-err">BRIEF_EMPTY · brief 不能为空</div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" disabled>生成全歌词</button>
+        </div>
+      </section>
+
+      <!-- LOADING -->
+      <section class="screen" id="loading">
+        <div class="top"><div><h1>歌词</h1><p class="sub">in-flight 禁用重复提交</p></div></div>
+        <div class="banner">正在生成全歌词… · lyrics.generate · nvidia.nim · Job #j_1042</div>
+        <div class="toolbar">
+          <span class="spinner"></span>
+          <button type="button" class="btn primary" disabled>生成全歌词</button>
+          <button type="button" class="btn" disabled>按段改写</button>
+          <button type="button" class="btn" disabled>采纳进工程</button>
+        </div>
+        <div class="skel"></div>
+        <div class="skel" style="width:70%"></div>
+      </section>
+
+      <!-- WORKSHOP + TOAST -->
+      <section class="screen" id="workshop">
+        <div class="top">
+          <div><h1>歌词</h1><p class="sub">段落表 · 手改 · 采纳=直接覆盖</p></div>
+          <div class="menu-wrap">
+            <button type="button" class="btn" id="moreBtn">⋯ 更多</button>
+          </div>
+        </div>
+        <div class="banner ok">已采纳进工程 · 直接覆盖写库</div>
+        <div class="toolbar">
+          <button type="button" class="btn primary">生成全歌词</button>
+          <button type="button" class="btn" data-screen="rewrite">按段改写</button>
+          <button type="button" class="btn primary">采纳进工程</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>段落</th><th>歌词（可手改）</th><th>时间</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td><span class="tag">主歌 A</span></td><td contenteditable="true">霓虹在雨里碎成光，脚步把夜色量。</td><td>0:00–0:18</td><td><button type="button" class="btn">改写</button></td></tr>
+            <tr><td>2</td><td><span class="tag">副歌</span></td><td>别回头，灯火都在你这边；心跳是未写完的和弦。</td><td>0:18–0:36</td><td><button type="button" class="btn">改写</button></td></tr>
+            <tr><td>3</td><td><span class="tag">主歌 B</span></td><td>巷口的风学会了你的名字，低声又响起。</td><td>0:36–0:52</td><td><button type="button" class="btn">改写</button></td></tr>
+            <tr><td>4</td><td><span class="tag">桥段</span></td><td>把沉默折成纸飞机，飞过未完成的旋律。</td><td>0:52–1:05</td><td><button type="button" class="btn">改写</button></td></tr>
+            <tr><td>5</td><td><span class="tag">副歌</span></td><td>别回头，灯火都在你这边；我们把天亮再延期一点。</td><td>1:05–1:24</td><td><button type="button" class="btn">改写</button></td></tr>
+          </tbody>
+        </table>
+        <div class="toast" id="toastDemo">✓ 已采纳进工程</div>
+      </section>
+
+      <!-- REWRITE + SELECT EXPAND -->
+      <section class="screen" id="rewrite">
+        <div class="top">
+          <div><h1>按段改写</h1><p class="sub">S-LYRIC-06 · Select 展开态必画</p></div>
+          <button type="button" class="btn" data-screen="workshop">← 返回歌词</button>
+        </div>
+        <div class="panel">
+          <h3>改写目标段</h3>
+          <div class="select-wrap" style="width:100%;max-width:360px">
+            <div class="xf-select select-trigger">副歌（第 2 段） <span>▾</span></div>
+            <div class="select-panel">
+              <div class="opt">主歌 A（第 1 段）</div>
+              <div class="opt on">副歌（第 2 段）</div>
+              <div class="opt">主歌 B（第 3 段）</div>
+              <div class="opt">桥段（第 4 段）</div>
+              <div class="opt dis">（禁用示例）空段</div>
+            </div>
+          </div>
+          <label class="sub" style="display:block;margin-top:12px">改写指令 <span style="color:var(--danger)">*</span></label>
+          <textarea class="xf-input">更口语一点，保留「灯火」意象，押韵 aabb</textarea>
+          <label class="check"><input type="checkbox" checked /> 仅替换目标段（推荐）</label>
+          <label class="check"><input type="checkbox" /> 改写成功后自动采纳（高级）</label>
+          <div class="toolbar">
+            <button type="button" class="btn">取消</button>
+            <button type="button" class="btn primary">提交改写</button>
+          </div>
+          <p class="sub">提交 → lyrics.rewrite Job → 仅合并目标段到草稿 → 再点采纳覆盖</p>
+        </div>
+      </section>
+
+      <!-- ERROR FAMILY -->
+      <section class="screen" id="error">
+        <div class="top"><div><h1>歌词 · 错误族</h1><p class="sub">S-LYRIC-07</p></div></div>
+        <div class="banner err">OFFLINE_AI_BLOCKED · 当前离线，无法发起 AI 生成</div>
+        <div class="banner warn">LYRICS_RUNTIME_DISABLED · 未配置 LLM（禁止范文假 succeeded）</div>
+        <div class="banner err">JOB_FAILED · 模型超时，请重试或改 brief</div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" disabled>生成全歌词</button>
+          <button type="button" class="btn">手改后仍可采纳</button>
+        </div>
+      </section>
+
+      <!-- SEARCH HIT -->
+      <section class="screen" id="search">
+        <div class="crumb"><a href="#" data-screen="overview">工作区</a> / <a href="#" data-screen="workshop">歌词</a> / 搜词</div>
+        <div class="tabs">
+          <button type="button" class="tab" data-screen="workshop">工坊</button>
+          <button type="button" class="tab on">搜词</button>
+        </div>
+        <div class="top"><div><h1>歌词检索</h1><p class="sub">自有检索 · SC-SEARCH-01 · 分页</p></div></div>
+        <div class="toolbar">
+          <input class="xf-input" style="max-width:280px" value="灯火" />
+          <div class="select-wrap" style="min-width:140px">
+            <div class="xf-select select-trigger">工作区 ▾</div>
+            <div class="select-panel">
+              <div class="opt on">整个工作区</div>
+              <div class="opt">当前工程</div>
+            </div>
+          </div>
+          <button type="button" class="btn">排序：相关度</button>
+          <button type="button" class="btn primary">搜词</button>
+          <button type="button" class="btn" disabled title="PARTNER_LYRIC_DISABLED">全网搜词</button>
+        </div>
+        <p class="sub">全网搜词未启用（LEGAL）· 仅工作区已采纳歌词 · 共 12 条</p>
+        <div class="panel">
+          <div class="hit" data-screen="jump"><strong>夜城演示工程</strong> · 副歌 · <span class="tag">#2</span><div class="sn">别回头，<mark>灯火</mark>都在你这边；心跳是未写完的和弦。</div></div>
+          <div class="hit"><strong>夜城演示工程</strong> · 副歌（尾） · <span class="tag">#5</span><div class="sn">别回头，<mark>灯火</mark>都在你这边；我们把天亮再延期一点。</div></div>
+          <div class="hit"><strong>雨季 demo</strong> · 主歌 · <span class="tag">#1</span><div class="sn">窗边的<mark>灯火</mark>像未寄出的信。</div></div>
+          <div class="hit"><strong>雨季 demo</strong> · 桥 · <span class="tag">#3</span><div class="sn">把所有<mark>灯火</mark>关掉也还记得路。</div></div>
+          <div class="hit"><strong>晨跑短曲</strong> · 副歌<div class="sn">城市苏醒，<mark>灯火</mark>交给太阳。</div></div>
+        </div>
+        <div class="pager">
+          <button type="button" class="btn" disabled>上一页</button>
+          <button type="button" class="btn on">1</button>
+          <button type="button" class="btn">2</button>
+          <button type="button" class="btn">3</button>
+          <button type="button" class="btn">下一页</button>
+          <span>每页 5 条</span>
+        </div>
+      </section>
+
+      <!-- SEARCH EMPTY -->
+      <section class="screen" id="search-empty">
+        <div class="top"><div><h1>歌词</h1><p class="sub">SC-SEARCH-02 / 04</p></div></div>
+        <div class="toolbar">
+          <input class="xf-input" style="max-width:280px" value="量子纠缠XYZ" />
+          <button type="button" class="btn primary">搜词</button>
+          <button type="button" class="btn" disabled>全网搜词</button>
+        </div>
+        <div class="banner warn">PARTNER_LYRIC_DISABLED · 全网搜词未启用</div>
+        <div class="empty"><h2>无结果</h2><p>换关键词，或先在工坊生成并采纳。</p></div>
+      </section>
+
+      <!-- SEARCH QUERY EMPTY -->
+      <section class="screen" id="search-qempty">
+        <div class="top"><div><h1>歌词</h1><p class="sub">SC-SEARCH-03 · QUERY_EMPTY</p></div></div>
+        <div class="toolbar">
+          <input class="xf-input err" style="max-width:280px" placeholder="输入关键词…" value="" />
+          <button type="button" class="btn primary" disabled>搜词</button>
+        </div>
+        <div class="field-err">QUERY_EMPTY · 请输入关键词（不全表倾倒）</div>
+      </section>
+
+      <!-- FOLLOW STUDIO -->
+      <section class="screen" id="follow">
+        <div class="top"><div><h1>制作台 · 词面板</h1><p class="sub">SC-FOLLOW-01/02 · 点击 seek</p></div>
+          <button type="button" class="btn">← 返回工程台</button>
+        </div>
+        <div class="studio-chrome">
+          <button type="button" class="btn">❚❚</button>
+          <span>0:22 / 1:24</span>
+          <div class="seek"><i></i></div>
+          <span class="tag ok">跟唱中 · active=#2</span>
+        </div>
+        <div class="grid2">
+          <div class="panel">
+            <h3>波形 / 运输条（示意）</h3>
+            <div style="height:120px;background:linear-gradient(90deg,var(--bg-3),var(--bg-2));border-radius:8px;display:grid;place-items:center;color:var(--text-dim)">分轨 · playhead</div>
+          </div>
+          <div class="panel">
+            <h3>歌词跟唱</h3>
+            <table>
+              <tbody>
+                <tr><td>1</td><td>主歌 A</td><td>霓虹在雨里碎成光…</td></tr>
+                <tr class="active"><td>2</td><td>副歌</td><td>别回头，灯火都在你这边…</td></tr>
+                <tr><td>3</td><td>主歌 B</td><td>巷口的风学会了你的名字…</td></tr>
+                <tr><td>4</td><td>桥段</td><td>把沉默折成纸飞机…</td></tr>
+                <tr><td>5</td><td>副歌</td><td>别回头，灯火都在你这边…</td></tr>
+              </tbody>
+            </table>
+            <p class="sub">高亮由真实 currentTime 计算 · 禁无关循环动画</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- LISTEN DRAWER -->
+      <section class="screen" id="listen">
+        <div class="top"><div><h1>我的音乐</h1><p class="sub">听歌侧词抽屉 · 有关联工程词</p></div></div>
+        <div class="banner">制作台已暂停（听歌中）</div>
+        <table>
+          <thead><tr><th>#</th><th>标题</th><th>来源</th><th></th></tr></thead>
+          <tbody>
+            <tr class="active"><td>1</td><td>夜城 · 成片</td><td><span class="tag ok">generated</span></td><td><button type="button" class="btn primary">词</button></td></tr>
+            <tr><td>2</td><td>雨季 demo</td><td><span class="tag">imported</span></td><td><button type="button" class="btn">词</button></td></tr>
+            <tr><td>3</td><td>晨跑短曲</td><td><span class="tag ok">generated</span></td><td><button type="button" class="btn">词</button></td></tr>
+          </tbody>
+        </table>
+        <div class="drawer on" id="lyricDrawer">
+          <div class="top" style="margin:0 0 8px">
+            <h3 style="margin:0">歌词 · 夜城</h3>
+            <button type="button" class="btn">关闭</button>
+          </div>
+          <p class="sub">跟唱中 · 0:22</p>
+          <table>
+            <tbody>
+              <tr><td>主歌 A</td><td>霓虹在雨里碎成光…</td></tr>
+              <tr class="active"><td>副歌</td><td>别回头，灯火都在你这边…</td></tr>
+              <tr><td>主歌 B</td><td>巷口的风…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- NO TIMELINE -->
+      <section class="screen" id="no-tl">
+        <div class="top"><div><h1>听歌 · 词面</h1><p class="sub">SC-FOLLOW-03</p></div></div>
+        <div class="banner warn">LYRICS_NO_TIMELINE · 有词但无时间轴，无法跟唱高亮（非假动画）</div>
+        <div class="panel">
+          <p>霓虹在雨里碎成光，脚步把夜色量。</p>
+          <p>别回头，灯火都在你这边；心跳是未写完的和弦。</p>
+          <p class="sub">静态展示 · <a href="#" data-screen="workshop">去歌词工坊</a> 补时间（LRC 导入可后）</p>
+        </div>
+      </section>
+
+      <!-- FOLLOW PAUSE FREEZE -->
+      <section class="screen" id="follow-pause">
+        <div class="top"><div><h1>制作台 · 词面板</h1><p class="sub">SC-FOLLOW-05 · 暂停后高亮冻结</p></div></div>
+        <div class="studio-chrome">
+          <button type="button" class="btn primary">▶</button>
+          <span>0:22 / 1:24 · 已暂停</span>
+          <div class="seek"><i></i></div>
+          <span class="tag warn">高亮冻结 @ #2</span>
+        </div>
+        <div class="panel">
+          <table>
+            <tbody>
+              <tr><td>1</td><td>主歌 A</td><td>霓虹在雨里碎成光…</td></tr>
+              <tr class="active"><td>2</td><td>副歌</td><td>别回头，灯火都在你这边…（停在此段，不乱跳）</td></tr>
+              <tr><td>3</td><td>主歌 B</td><td>巷口的风…</td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- NO LYRICS EMPTY CTA -->
+      <section class="screen" id="nolyrics">
+        <div class="top"><div><h1>听歌 · 词面</h1><p class="sub">S-LF-04 · LYRICS_EMPTY</p></div></div>
+        <div class="empty">
+          <h2>这首还没有歌词</h2>
+          <p>关联工程暂无已采纳歌词，或 Track 未绑定工程词。</p>
+          <button type="button" class="btn primary" style="margin-top:12px" data-screen="empty">去歌词工坊</button>
+        </div>
+      </section>
+
+      <!-- SEARCH JUMP -->
+      <section class="screen" id="jump">
+        <div class="crumb"><a href="#" data-screen="search">搜词结果</a> / 夜城演示工程</div>
+        <div class="banner ok">已从搜词命中跳转 · 高亮目标段「副歌」· SC-SEARCH-05</div>
+        <div class="tabs">
+          <button type="button" class="tab on">工坊</button>
+          <button type="button" class="tab" data-screen="search">搜词</button>
+        </div>
+        <div class="top"><div><h1>歌词</h1><p class="sub">上下文：夜城演示工程</p></div>
+          <button type="button" class="btn" data-screen="search">← 返回搜词</button>
+        </div>
+        <table>
+          <tbody>
+            <tr><td>1</td><td>主歌 A</td><td>霓虹在雨里碎成光…</td></tr>
+            <tr class="active"><td>2</td><td>副歌</td><td>别回头，<mark style="background:rgba(34,211,238,.25)">灯火</mark>都在你这边…</td></tr>
+            <tr><td>3</td><td>主歌 B</td><td>巷口的风…</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- VIEWER READONLY -->
+      <section class="screen" id="viewer">
+        <div class="top"><div><h1>歌词（只读）</h1><p class="sub">Viewer 角色 · F6</p></div></div>
+        <div class="banner warn">当前为 Viewer：可查看 / 搜词；不可生成、改写、采纳</div>
+        <div class="toolbar">
+          <button type="button" class="btn primary" disabled title="无权限">生成全歌词</button>
+          <button type="button" class="btn" disabled>按段改写</button>
+          <button type="button" class="btn" disabled>采纳进工程</button>
+          <button type="button" class="btn" data-screen="search">搜词（允许）</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>段落</th><th>歌词</th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>主歌 A</td><td>霓虹在雨里碎成光…</td></tr>
+            <tr><td>2</td><td>副歌</td><td>别回头，灯火都在你这边…</td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <!-- FLOATS -->
+      <section class="screen" id="floats">
+        <div class="top"><div><h1>控件标本</h1><p class="sub">nav-form · Menu / Select / 复选</p></div></div>
+        <div class="panel" style="min-height:240px">
+          <div class="toolbar">
+            <button type="button" class="btn primary">主按钮</button>
+            <button type="button" class="btn">次按钮</button>
+            <button type="button" class="btn" style="border:0;background:transparent;color:var(--accent)">文字按钮</button>
+            <div class="menu-wrap">
+              <button type="button" class="btn">⋯ 行操作（展开）</button>
+              <div class="menu-panel">
+                <button type="button">按段改写</button>
+                <button type="button">复制段落</button>
+                <hr />
+                <button type="button" class="danger" data-screen="modal">清空全部歌词…</button>
+                <button type="button" disabled title="Viewer 无权限">删除工程（无权限）</button>
+              </div>
+            </div>
+            <div class="select-wrap">
+              <div class="xf-select select-trigger">Scope：当前工程 ▾</div>
+              <div class="select-panel">
+                <div class="opt on">当前工程</div>
+                <div class="opt">整个工作区</div>
+              </div>
+            </div>
+          </div>
+          <label class="check"><input type="checkbox" checked /> 改写后自动滚到目标段</label>
+          <label class="check"><input type="checkbox" /> 采纳后同步打开制作台词面板</label>
+          <p class="sub" style="margin-top:12px">加载示意：<span class="spinner"></span> Job 轮询中</p>
+          <div class="skel" style="width:80%"></div>
+          <div class="skel" style="width:60%"></div>
+        </div>
+      </section>
+
+      <!-- MODAL CLEAR -->
+      <section class="screen" id="modal">
+        <div class="top"><div><h1>歌词</h1><p class="sub">F1 Modal 确认</p></div></div>
+        <div class="banner">触发「清空全部歌词」后的确认框（危险操作）</div>
+        <div class="panel" style="opacity:.5">
+          <table><tbody><tr><td>1</td><td>副歌</td><td>别回头…</td></tr></tbody></table>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <div class="modal-back on" id="clearModal">
+    <div class="modal">
+      <h3>清空全部歌词？</h3>
+      <p class="sub">将直接覆盖为空文档并写库（与采纳策略一致）。此操作不可自动撤销。</p>
+      <div class="toolbar" style="justify-content:flex-end;margin-top:16px">
+        <button type="button" class="btn" id="modalCancel">取消</button>
+        <button type="button" class="btn danger" id="modalOk">清空并覆盖</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="mini on" id="mini">
+    <div>
+      <div style="font-weight:600">夜城 · 成片</div>
+      <div class="sub">generated · 听歌会话</div>
+    </div>
+    <div style="text-align:center">
+      <div class="toolbar" style="justify-content:center;margin:0">
+        <button type="button" class="btn">⏮</button>
+        <button type="button" class="btn primary">❚❚</button>
+        <button type="button" class="btn">⏭</button>
+      </div>
+      <div class="seek" style="margin-top:6px"><i></i></div>
+    </div>
+    <div style="text-align:right"><button type="button" class="btn" data-screen="listen">队列 / 词</button></div>
+  </div>
+
+  <script>
+    const screens = document.querySelectorAll(".screen");
+    const mini = document.getElementById("mini");
+    const clearModal = document.getElementById("clearModal");
+    function show(id) {
+      screens.forEach((s) => s.classList.toggle("on", s.id === id));
+      const listenish = id === "listen" || id === "no-tl" || id === "nolyrics";
+      const studio = id === "follow" || id === "follow-pause";
+      mini.classList.toggle("on", listenish || id === "workshop" || id === "search" || id === "jump");
+      clearModal.classList.toggle("on", id === "modal");
+      document.querySelectorAll(".nav-item[data-jump]").forEach((b) => {
+        const j = b.dataset.jump;
+        b.classList.toggle("active",
+          (listenish && j === "listen") ||
+          (studio && j === "follow") ||
+          (!listenish && !studio && j === "workshop")
+        );
+      });
+      const toast = document.getElementById("toastDemo");
+      if (toast) toast.style.display = id === "workshop" ? "block" : "none";
+    }
+    document.querySelectorAll("[data-screen]").forEach((el) => {
+      el.addEventListener("click", (e) => { e.preventDefault(); show(el.getAttribute("data-screen")); });
+    });
+    document.querySelectorAll(".nav-item[data-jump]").forEach((b) => {
+      b.addEventListener("click", () => {
+        const m = { workshop: "workshop", follow: "follow", listen: "listen" };
+        show(m[b.dataset.jump] || "workshop");
+      });
+    });
+    document.querySelectorAll(".adapt-bar .w").forEach((w) => {
+      w.addEventListener("click", () => {
+        document.querySelectorAll(".adapt-bar .w").forEach((x) => x.classList.remove("on"));
+        w.classList.add("on");
+        document.getElementById("app").classList.toggle("narrow", w.dataset.w === "narrow");
+      });
+    });
+    document.getElementById("modalCancel").addEventListener("click", () => show("floats"));
+    document.getElementById("modalOk").addEventListener("click", () => show("empty"));
+    clearModal.classList.remove("on");
+  </script>
+</body>
+</html>

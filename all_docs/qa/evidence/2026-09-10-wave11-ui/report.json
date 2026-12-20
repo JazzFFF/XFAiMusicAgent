@@ -1,0 +1,19 @@
+{
+  "rows": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "merge panel submit",
+      "ok": true,
+      "detail": "A.drums 未就绪"
+    },
+    {
+      "name": "about version visible",
+      "ok": true,
+      "detail": "0.3.0-w11"
+    }
+  ]
+}

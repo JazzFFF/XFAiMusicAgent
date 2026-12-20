@@ -1,0 +1,95 @@
+.mini-player {
+  position: sticky;
+  bottom: 0;
+  z-index: 30;
+  display: grid;
+  grid-template-columns: 1.2fr 1.6fr 1fr;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 16px;
+  margin-top: 12px;
+  background: var(--mini-bg, var(--bg-1, #121a2b));
+  border: 1px solid var(--line, #2a3648);
+  border-radius: 8px;
+}
+.mini-meta-btn {
+  background: transparent;
+  border: 0;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+  padding: 0;
+  font: inherit;
+}
+.mini-title {
+  font-weight: 600;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  color: var(--mini-accent, var(--text));
+}
+.mini-artist {
+  color: var(--text-dim, #9aa8bc);
+  font-size: 11px;
+}
+.mini-transport {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+}
+.mini-time {
+  color: var(--text-dim, #9aa8bc);
+  font-size: 11px;
+}
+.mini-seek {
+  width: 100%;
+  margin-top: 6px;
+}
+.mini-right {
+  display: flex;
+  justify-content: flex-end;
+  gap: 8px;
+  flex-wrap: wrap;
+  align-items: center;
+}
+.mini-mode {
+  display: inline-flex;
+  gap: 4px;
+}
+.mini-mode .btn {
+  padding: 0 8px;
+  height: 28px;
+  font-size: 11px;
+}
+.mini-seek:disabled {
+  opacity: 0.35;
+  cursor: not-allowed;
+}
+.mini-queue {
+  grid-column: 1 / -1;
+  border-top: 1px solid var(--line);
+  padding-top: 8px;
+  max-height: 180px;
+  overflow: auto;
+}
+.mini-queue ol {
+  margin: 0;
+  padding-left: 20px;
+}
+.mini-queue li.on {
+  color: var(--mini-accent, var(--accent));
+  font-weight: 600;
+}
+.listen-mutex-banner {
+  position: sticky;
+  bottom: 72px;
+  z-index: 31;
+  margin: 0 0 8px;
+  padding: 8px 12px;
+  border-radius: 8px;
+  border: 1px solid var(--warn, #fbbf24);
+  background: rgba(251, 191, 36, 0.12);
+  color: #fde68a;
+  font-size: 12px;
+}

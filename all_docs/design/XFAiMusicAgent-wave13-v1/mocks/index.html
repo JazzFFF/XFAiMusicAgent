@@ -1,0 +1,1344 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XFAiMusic · Desktop — Wave13 视觉全套</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,650&family=IBM+Plex+Mono:wght@400;500&family=Outfit:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    html, body { height: 100%; margin: 0; }
+    body {
+      font-family: var(--font);
+      font-size: var(--fs-base);
+      background: var(--ink);
+      color: var(--text);
+      line-height: 1.5;
+    }
+    .shell {
+      width: 100%;
+      height: 100%;
+      max-width: none;
+      display: flex;
+      flex-direction: column;
+      background:
+        radial-gradient(1200px 500px at 10% -10%, var(--glow), transparent 55%),
+        radial-gradient(900px 400px at 90% 0%, rgba(126, 184, 162, 0.08), transparent 50%),
+        var(--bg-0);
+    }
+    .shell.demo-narrow {
+      max-width: 900px;
+      margin: 0 auto;
+      border-left: 1px solid var(--line);
+      border-right: 1px solid var(--line);
+    }
+    .caption {
+      height: 40px; display: flex; align-items: center; gap: 10px;
+      padding: 0 var(--page-pad-x); flex-shrink: 0;
+      background: linear-gradient(180deg, #1e1a16, var(--bg-1));
+      border-bottom: 1px solid var(--line); user-select: none; position: relative;
+    }
+    .traffic { display: flex; gap: 7px; }
+    .traffic i { width: 11px; height: 11px; border-radius: 50%; display: block; }
+    .traffic i:nth-child(1) { background: #c97b6e; }
+    .traffic i:nth-child(2) { background: #c9a86c; }
+    .traffic i:nth-child(3) { background: #7aa88f; }
+    .caption .title { flex: 1; text-align: center; font-size: 12px; color: var(--text-dim); }
+    .caption .title b { color: var(--text); }
+    .win-menu-btn {
+      appearance: none; border: 1px solid var(--line); background: var(--bg-2);
+      color: var(--text); border-radius: 6px; padding: 4px 10px; font: inherit;
+      font-size: 12px; cursor: pointer;
+    }
+    .win-dropdown {
+      display: none; position: absolute; right: var(--page-pad-x); top: 36px; z-index: 40;
+      min-width: 180px; background: var(--bg-1); border: 1px solid var(--line);
+      border-radius: 10px; box-shadow: 0 16px 40px rgba(0,0,0,0.5); overflow: hidden;
+    }
+    .win-dropdown.on { display: block; }
+    .win-dropdown button {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      color: var(--text); font: inherit; padding: 10px 14px; cursor: pointer;
+    }
+    .win-dropdown button:hover { background: var(--glow); }
+    .win-dropdown button.danger { color: var(--danger); }
+    .win-dropdown .sep { height: 1px; background: var(--line); margin: 4px 0; }
+
+    .body {
+      flex: 1; display: grid; grid-template-columns: var(--rail-w) 1fr;
+      min-height: 0;
+    }
+    .rail {
+      border-right: 1px solid var(--line);
+      background: rgba(18, 16, 14, 0.72);
+      padding: 14px 10px 16px;
+      display: flex; flex-direction: column; gap: 2px;
+      overflow-y: auto; min-height: 0;
+    }
+    .logo {
+      font-family: var(--font-display); font-size: clamp(18px, 1.2vw + 12px, 22px);
+      font-weight: 650; padding: 4px 8px 12px; border-bottom: 1px solid var(--line); margin-bottom: 8px;
+    }
+    .logo em { font-style: normal; color: var(--accent); }
+    .rail-label {
+      font-size: 10px; letter-spacing: 0.12em; text-transform: uppercase;
+      color: #6e655c; padding: 10px 8px 4px;
+    }
+    .rail button {
+      appearance: none; border: 0; background: transparent; color: var(--text-dim);
+      text-align: left; padding: 8px 10px; border-radius: 8px; font: inherit;
+      font-weight: 500; cursor: pointer; font-size: 12.5px;
+    }
+    .rail button:hover { background: var(--bg-2); color: var(--text); }
+    .rail button.on { background: var(--glow); color: var(--text); box-shadow: inset 3px 0 0 var(--accent); }
+    .rail button.sub { padding-left: 22px; font-size: 12px; color: #8a8278; }
+    .rail-foot { margin-top: auto; padding: 10px 8px 0; font-size: 11px; color: var(--text-dim); border-top: 1px solid var(--line); }
+
+    .stage {
+      position: relative; display: flex; flex-direction: column; min-height: 0;
+      padding: 12px var(--page-pad-x) 0; overflow: hidden;
+    }
+    .stage-scroll { flex: 1; min-height: 0; overflow-y: auto; padding-bottom: 24px; }
+    .demo-bar {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center; flex-shrink: 0;
+      padding: 8px 10px; margin-bottom: 12px;
+      border: 1px dashed var(--line); border-radius: 10px; background: var(--bg-1); font-size: 12px;
+    }
+    .demo-bar .grp { width: 100%; color: var(--text-dim); font-size: 11px; }
+    .demo-bar button {
+      appearance: none; border: 1px solid var(--line); background: var(--bg-2);
+      color: var(--text); border-radius: 6px; padding: 4px 8px; font: inherit; cursor: pointer; font-size: 11px;
+    }
+    .screen { display: none; animation: rise 0.35s var(--ease); }
+    .screen.on { display: block; }
+    @keyframes rise {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: none; }
+    }
+    .crumb {
+      display: flex; flex-wrap: wrap; gap: 6px; align-items: center;
+      font-size: 12px; color: var(--text-dim); margin-bottom: 8px;
+    }
+    .crumb a { color: var(--accent); text-decoration: none; cursor: pointer; }
+    .crumb .back {
+      appearance: none; border: 1px solid var(--line); background: transparent;
+      color: var(--text); border-radius: 6px; padding: 4px 10px; font: inherit; cursor: pointer; margin-right: 6px;
+    }
+    .eyebrow {
+      font-size: 11px; letter-spacing: 0.14em; text-transform: uppercase;
+      color: var(--accent); margin: 0 0 6px; font-weight: 600;
+    }
+    h1 {
+      font-family: var(--font-display); font-size: var(--fs-h1); font-weight: 650;
+      letter-spacing: -0.03em; line-height: 1.2; margin: 0 0 8px;
+    }
+    .lede { max-width: 48rem; color: var(--text-dim); margin: 0 0 16px; }
+    .sub { color: var(--text-dim); font-size: 12px; margin: 0; }
+    .card {
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 14px;
+      padding: 16px 18px; position: relative; overflow: hidden; margin-bottom: 12px;
+    }
+    .card::before {
+      content: ""; position: absolute; inset: 0 0 auto 0; height: 1px;
+      background: linear-gradient(90deg, transparent, rgba(232,168,124,0.35), transparent);
+    }
+    .card h2, .card h3 { margin: 0 0 6px; font-size: 15px; font-weight: 600; }
+    .grid2 { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 12px; }
+    @media (max-width: 960px) {
+      .body { grid-template-columns: 1fr; }
+      .rail { display: none; }
+      .grid2 { grid-template-columns: 1fr; }
+    }
+    .status-pill {
+      display: inline-flex; align-items: center; gap: 8px;
+      padding: 6px 12px; border-radius: 999px; font-size: 12px; font-weight: 500;
+      border: 1px solid var(--line); background: var(--bg-2);
+    }
+    .status-pill .pulse {
+      width: 7px; height: 7px; border-radius: 50%; background: var(--accent-2);
+      animation: pulse 2s infinite;
+    }
+    .status-pill.bad .pulse { background: var(--danger); animation: none; }
+    @keyframes pulse {
+      70% { box-shadow: 0 0 0 8px transparent; }
+      100% { box-shadow: 0 0 0 0 transparent; }
+    }
+    .btn {
+      appearance: none; border: 1px solid var(--line); background: var(--bg-2);
+      color: var(--text); border-radius: 8px; height: var(--ctrl-h); padding: 0 14px;
+      font: inherit; font-weight: 550; cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent-dim); }
+    .btn.primary {
+      background: linear-gradient(180deg, #f0b891, var(--accent));
+      color: #1a120c; border-color: transparent; font-weight: 650;
+    }
+    .btn.ghost, .btn.link { background: transparent; }
+    .btn.link { border: 0; color: var(--accent); height: auto; padding: 0; }
+    .btn.icon {
+      width: var(--ctrl-h); padding: 0; display: inline-grid; place-items: center;
+      font-size: 14px;
+    }
+    .btn:disabled { opacity: 0.4; cursor: not-allowed; }
+    .actions { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; align-items: center; }
+    .banner {
+      border: 1px solid var(--line); border-radius: 10px; padding: 10px 12px;
+      margin: 0 0 12px; background: var(--bg-2); color: var(--text-dim);
+    }
+    .banner.err { border-color: rgba(212,120,106,0.5); color: #f0c4bc; }
+    .banner.ok { border-color: rgba(126,184,162,0.45); color: #b8e0d0; }
+    .banner.warn { border-color: rgba(224,179,90,0.45); color: #f0d9a0; }
+    .fail-stage {
+      min-height: 320px; display: flex; flex-direction: column;
+      align-items: center; justify-content: center; text-align: center; padding: 28px 12px;
+    }
+    .fail-stage .mark {
+      width: 64px; height: 64px; border-radius: 18px; margin-bottom: 14px;
+      background: rgba(212,120,106,0.15); border: 1px solid rgba(212,120,106,0.35);
+      display: grid; place-items: center; font-size: 28px; color: var(--danger);
+    }
+    .code { font-family: var(--mono); font-size: 12px; color: var(--danger); }
+    .spin {
+      width: 36px; height: 36px; border-radius: 50%;
+      border: 3px solid var(--line); border-top-color: var(--accent);
+      animation: spin 0.8s linear infinite; margin: 0 auto 14px;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+    .tray-scene { display: grid; grid-template-columns: 1fr 240px; gap: 16px; align-items: end; min-height: 260px; }
+    .taskbar {
+      height: 48px; border-radius: 10px; margin-top: 14px;
+      background: rgba(26,23,20,0.92); border: 1px solid var(--line);
+      display: flex; align-items: center; padding: 0 14px; gap: 12px;
+    }
+    .app-ico {
+      width: 28px; height: 28px; border-radius: 7px;
+      background: linear-gradient(145deg, var(--accent), #8f6a4a);
+    }
+    .tray-menu {
+      border-radius: 12px; background: var(--bg-1); border: 1px solid var(--line);
+      box-shadow: 0 16px 40px rgba(0,0,0,0.45); overflow: hidden;
+    }
+    .tray-menu .head { padding: 12px 14px 8px; border-bottom: 1px solid var(--line); }
+    .tray-menu .head strong { display: block; font-size: 13px; }
+    .tray-menu .head span { font-size: 11px; color: var(--text-dim); }
+    .tray-menu button {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      color: var(--text); font: inherit; padding: 10px 14px; cursor: pointer;
+    }
+    .tray-menu button:hover { background: var(--glow); }
+    .tray-menu button.danger { color: var(--danger); }
+    .tray-menu .sep { height: 1px; background: var(--line); margin: 4px 0; }
+    .quota { margin: 10px 0 6px; height: 10px; border-radius: 999px; background: var(--bg-3); overflow: hidden; }
+    .quota > i {
+      display: block; height: 100%; border-radius: inherit;
+      background: linear-gradient(90deg, var(--accent-dim), var(--accent));
+    }
+    .quota.full > i { background: linear-gradient(90deg, #a85a4e, var(--danger)); width: 100%; }
+    .progress { height: 8px; border-radius: 999px; background: var(--bg-3); overflow: hidden; margin: 10px 0; }
+    .progress > i { display: block; height: 100%; background: var(--accent-2); }
+
+    .toolbar {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-bottom: 10px;
+    }
+    .search {
+      flex: 1; min-width: 160px; height: var(--ctrl-h); padding: 0 12px;
+      border-radius: 8px; border: 1px solid var(--line); background: var(--bg-2);
+      color: var(--text); font: inherit;
+    }
+    .search:focus { outline: none; border-color: var(--accent-dim); }
+    .chips { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+    .chip {
+      appearance: none; border: 1px solid var(--line); background: var(--bg-2);
+      color: var(--text-dim); border-radius: 999px; padding: 4px 12px; font: inherit;
+      font-size: 12px; cursor: pointer;
+    }
+    .chip.on { border-color: var(--accent); color: var(--text); background: var(--glow); }
+    .seg {
+      display: inline-flex; border: 1px solid var(--line); border-radius: 8px; overflow: hidden;
+    }
+    .seg button {
+      appearance: none; border: 0; background: var(--bg-2); color: var(--text-dim);
+      padding: 6px 12px; font: inherit; cursor: pointer; font-size: 12px;
+    }
+    .seg button.on { background: var(--glow); color: var(--text); font-weight: 600; }
+    .tabs { display: flex; gap: 4px; border-bottom: 1px solid var(--line); margin-bottom: 14px; }
+    .tabs button {
+      appearance: none; border: 0; background: transparent; color: var(--text-dim);
+      padding: 10px 14px; font: inherit; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px;
+    }
+    .tabs button.on { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+    .batch-bar {
+      display: none; align-items: center; gap: 10px; flex-wrap: wrap;
+      padding: 10px 12px; margin-bottom: 10px; border-radius: 10px;
+      background: rgba(232,168,124,0.1); border: 1px solid rgba(232,168,124,0.35);
+    }
+    .batch-bar.on { display: flex; }
+    .table-wrap { border: 1px solid var(--line); border-radius: 12px; overflow: auto; background: var(--bg-1); }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 10px; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    th { color: var(--text-dim); font-weight: 500; font-size: 11px; letter-spacing: 0.04em; background: var(--bg-2); position: sticky; top: 0; }
+    th.sortable { cursor: pointer; }
+    th.sortable .ind { color: var(--accent); margin-left: 4px; }
+    tr:hover td { background: rgba(232,168,124,0.06); }
+    .badge {
+      font-size: 11px; padding: 3px 8px; border-radius: 6px;
+      border: 1px solid var(--line); color: var(--text-dim);
+    }
+    .badge.ok { color: var(--accent-2); border-color: rgba(126,184,162,0.4); }
+    .badge.warn { color: var(--warn); border-color: rgba(224,179,90,0.4); }
+    .art {
+      width: 32px; height: 32px; border-radius: 7px; display: inline-block; vertical-align: middle;
+      background: linear-gradient(145deg, var(--cover-tint), #1a1510); margin-right: 8px;
+    }
+    .cards-grid {
+      display: none; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 10px;
+    }
+    .cards-grid.on { display: grid; }
+    .cards-grid .c {
+      border: 1px solid var(--line); border-radius: 12px; padding: 12px; background: var(--bg-2);
+    }
+    .cards-grid .c .big {
+      height: 72px; border-radius: 8px; margin-bottom: 8px;
+      background: linear-gradient(145deg, var(--cover-tint), #1a1510);
+    }
+    .pager {
+      display: flex; flex-wrap: wrap; gap: 8px; align-items: center; justify-content: space-between;
+      margin-top: 12px; font-size: 12px; color: var(--text-dim);
+    }
+    .pager .pages { display: flex; gap: 4px; }
+    .pager .pages button {
+      appearance: none; border: 1px solid var(--line); background: var(--bg-2);
+      color: var(--text); border-radius: 6px; min-width: 28px; height: 28px; font: inherit; cursor: pointer;
+    }
+    .pager .pages button.on { border-color: var(--accent); background: var(--glow); }
+    .empty {
+      text-align: center; padding: 40px 16px; color: var(--text-dim);
+      border: 1px dashed var(--line); border-radius: 12px; background: rgba(0,0,0,0.15);
+    }
+    .empty svg { margin-bottom: 10px; opacity: 0.7; }
+    .keys { display: flex; gap: 12px; flex-wrap: wrap; margin: 14px 0; }
+    .key {
+      min-width: 88px; padding: 14px 12px; text-align: center; border-radius: 12px;
+      border: 1px solid var(--line);
+      background: linear-gradient(180deg, var(--bg-2), var(--bg-1));
+      box-shadow: 0 4px 0 #0a0807; cursor: pointer;
+    }
+    .key:active, .key.hit { transform: translateY(3px); box-shadow: 0 1px 0 #0a0807; }
+    .key .glyph { font-size: 20px; margin-bottom: 6px; }
+    .key .lab { font-size: 11px; color: var(--text-dim); }
+    .now-mini {
+      display: flex; gap: 14px; align-items: center; padding: 14px;
+      border-radius: 12px; background: var(--mini-bg); border: 1px solid var(--line);
+    }
+    .now-mini .cover {
+      width: 56px; height: 56px; border-radius: 10px;
+      background: linear-gradient(145deg, #5a4636, #2a221a); flex-shrink: 0;
+    }
+    .field { margin-bottom: 14px; }
+    .field label { display: block; font-size: 12px; color: var(--text-dim); margin-bottom: 6px; }
+    .field input[type="text"] {
+      width: 100%; max-width: 360px; height: var(--ctrl-h); padding: 0 12px; border-radius: 8px;
+      border: 1px solid var(--line); background: var(--bg-2); color: var(--text); font: inherit;
+    }
+    .field.err input, .field.err .select-box { border-color: var(--danger); }
+    .field .hint { font-size: 11px; color: var(--danger); margin-top: 4px; }
+    .switch-row {
+      display: flex; align-items: center; justify-content: space-between; gap: 16px;
+      padding: 12px 0; border-top: 1px solid var(--line);
+    }
+    .switch-row input { accent-color: var(--accent); width: 18px; height: 18px; }
+    .select-wrap { position: relative; max-width: 360px; }
+    .select-box {
+      height: var(--ctrl-h); padding: 0 12px; border-radius: 8px; border: 1px solid var(--accent-dim);
+      background: var(--bg-2); display: flex; align-items: center; justify-content: space-between; cursor: pointer;
+    }
+    .select-menu {
+      position: absolute; left: 0; right: 0; top: calc(100% + 4px); z-index: 8;
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 8px;
+      box-shadow: 0 12px 28px rgba(0,0,0,0.4); overflow: hidden;
+    }
+    .select-menu button {
+      width: 100%; text-align: left; border: 0; background: transparent;
+      color: var(--text); font: inherit; padding: 10px 12px; cursor: pointer;
+    }
+    .select-menu button:hover, .select-menu button.cur { background: var(--glow); }
+    .map a {
+      display: inline-block; margin: 0 10px 10px 0; color: var(--accent);
+      text-decoration: none; border-bottom: 1px solid rgba(232,168,124,0.35);
+    }
+    .col-panel {
+      border: 1px solid var(--line); border-radius: 10px; padding: 12px; background: var(--bg-2);
+      max-width: 260px; margin-top: 8px;
+    }
+    .col-panel label { display: flex; gap: 8px; align-items: center; padding: 4px 0; font-size: 12px; }
+    .drawer-back {
+      position: absolute; inset: 0; background: rgba(8,6,5,0.45);
+      display: none; justify-content: flex-end; z-index: 25;
+    }
+    .drawer-back.on { display: flex; }
+    .drawer {
+      width: min(380px, 92%); height: 100%; background: var(--bg-1);
+      border-left: 1px solid var(--line); padding: 18px; overflow-y: auto;
+      box-shadow: -16px 0 40px rgba(0,0,0,0.4);
+    }
+    .toast {
+      position: absolute; right: var(--page-pad-x); bottom: 24px; max-width: 300px;
+      padding: 12px 14px; border-radius: 10px; background: var(--bg-2);
+      border: 1px solid rgba(224,179,90,0.45); color: #f0d9a0; font-size: 12px;
+      box-shadow: 0 12px 32px rgba(0,0,0,0.4); display: none; z-index: 30;
+    }
+    .toast.on { display: block; }
+    .modal-back {
+      position: absolute; inset: 0; background: rgba(8,6,5,0.55);
+      display: none; align-items: center; justify-content: center; z-index: 35;
+    }
+    .modal-back.on { display: flex; }
+    .modal {
+      width: min(400px, 92%); background: var(--bg-1); border: 1px solid var(--line);
+      border-radius: 14px; padding: 20px; box-shadow: 0 20px 50px rgba(0,0,0,0.5);
+    }
+    .width-pair { display: grid; grid-template-columns: 1.2fr 0.8fr; gap: 10px; }
+    .width-frame {
+      border: 1px solid var(--line); border-radius: 10px; background: var(--bg-2);
+      padding: 10px; font-size: 11px; color: var(--text-dim);
+    }
+    .width-frame .fake {
+      height: 64px; border-radius: 6px; margin-top: 8px;
+      background: linear-gradient(90deg, var(--bg-3) 28%, var(--bg-1) 28%);
+      border: 1px solid var(--line);
+    }
+    .dl { display: grid; grid-template-columns: 120px 1fr; gap: 8px 12px; font-size: 13px; }
+    .dl dt { color: var(--text-dim); }
+    .check { accent-color: var(--accent); }
+    .btn:focus-visible, .search:focus-visible, .rail button:focus-visible, .win-menu-btn:focus-visible {
+      outline: 2px solid var(--focus); outline-offset: 2px;
+    }
+    .specimen-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(140px, 1fr)); gap: 12px; }
+    .specimen-grid .cell {
+      border: 1px solid var(--line); border-radius: 10px; padding: 14px; background: var(--bg-2); text-align: center;
+    }
+    .specimen-grid .lab { font-size: 11px; color: var(--text-dim); margin-top: 8px; }
+    .btn.hover-demo { border-color: var(--accent-dim); background: var(--glow); }
+    .btn.loading-demo { opacity: 0.7; pointer-events: none; }
+    .btn.loading-demo::after { content: " …"; }
+    .webview {
+      display: grid; grid-template-columns: 200px 1fr; min-height: 380px;
+      border: 1px solid var(--line); border-radius: 12px; overflow: hidden; background: var(--bg-1);
+    }
+    .wv-nav { padding: 12px 8px; border-right: 1px solid var(--line); background: rgba(0,0,0,0.2); overflow-y: auto; }
+    .wv-nav .g { font-size: 10px; letter-spacing: 0.1em; text-transform: uppercase; color: #6e655c; padding: 8px 8px 4px; }
+    .wv-nav button {
+      width: 100%; text-align: left; border: 0; background: transparent; color: var(--text-dim);
+      padding: 7px 10px; border-radius: 6px; font: inherit; font-size: 12px; cursor: default; position: relative;
+    }
+    .wv-nav button.on { background: var(--glow); color: var(--text); font-weight: 600; }
+    .wv-nav button.on::before {
+      content: ""; position: absolute; left: 0; top: 6px; bottom: 6px; width: 3px;
+      background: var(--accent); border-radius: 0 2px 2px 0;
+    }
+    .wv-main { padding: 16px; display: flex; flex-direction: column; min-height: 0; }
+    .wv-main h2 { margin: 0 0 4px; font-size: 18px; }
+    .peak {
+      height: 36px; margin: 12px 0; border-radius: 6px;
+      background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 200 40'%3E%3Cpolyline fill='none' stroke='%23e8a87c' stroke-width='1.4' points='0,20 8,12 16,28 24,8 32,30 40,14 48,22 56,6 64,32 72,18 80,10 88,26 96,16 104,34 112,12 120,24 128,8 136,28 144,14 152,22 160,10 168,30 176,16 184,24 192,12 200,20'/%3E%3C/svg%3E") center/100% 100% no-repeat;
+      opacity: 0.85;
+    }
+    .mini-bar {
+      display: flex; align-items: center; gap: 12px; height: 56px; margin-top: auto;
+      padding: 0 12px; border-top: 1px solid var(--line); background: var(--mini-bg);
+    }
+    .mini-bar .cover { width: 36px; height: 36px; border-radius: 6px; background: var(--cover-tint); }
+    .mini-bar .meta { flex: 1; min-width: 0; }
+    .mini-bar .t { font-weight: 600; font-size: 13px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini-bar .a { font-size: 11px; color: var(--text-dim); }
+    .mini-bar .ctrl { color: var(--accent); display: flex; gap: 12px; }
+    .skel { border-radius: 8px; background: linear-gradient(90deg, var(--bg-2), var(--bg-3), var(--bg-2)); background-size: 200% 100%; animation: sk 1.2s ease infinite; height: 14px; margin: 10px 0; }
+    @keyframes sk { 0% { background-position: 100% 0; } 100% { background-position: -100% 0; } }
+    .skel.h { height: 40px; }
+    th .resize {
+      float: right; width: 4px; height: 14px; margin-top: 2px; background: var(--line); border-radius: 2px; cursor: col-resize;
+    }
+    .balloon {
+      position: absolute; right: 48px; bottom: 72px; width: 260px; z-index: 28;
+      background: var(--bg-1); border: 1px solid var(--line); border-radius: 12px;
+      padding: 12px 14px; box-shadow: 0 16px 40px rgba(0,0,0,0.45); display: none;
+    }
+    .balloon.on { display: block; animation: rise 0.3s var(--ease); }
+    .balloon strong { display: block; font-size: 13px; margin-bottom: 4px; }
+    .radio-row { display: flex; flex-direction: column; gap: 8px; margin: 10px 0; }
+    .radio-row label { display: flex; gap: 8px; align-items: center; font-size: 13px; }
+    .cov { width: 100%; border-collapse: collapse; font-size: 12px; }
+    .cov th, .cov td { padding: 8px; border-bottom: 1px solid var(--line); text-align: left; }
+    .cov .ok { color: var(--accent-2); }
+    .check-list { list-style: none; padding: 0; margin: 0; }
+    .check-list li { padding: 6px 0; border-bottom: 1px solid var(--line); font-size: 13px; }
+    .check-list li::before { content: "✓ "; color: var(--accent-2); font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div class="shell" id="shell" data-testid="desktop-chrome" data-listen-theme="studio-booth">
+    <header class="caption">
+      <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
+      <div class="title"><b>XFAiMusic</b> · Desktop</div>
+      <button type="button" class="win-menu-btn" id="tog-theme" title="切换听歌主题示意">主题</button>
+      <button type="button" class="win-menu-btn" id="win-menu-btn" title="窗口菜单">⋯</button>
+      <div class="win-dropdown" id="win-dropdown" data-testid="window-menu">
+        <button type="button" data-go="home">显示主窗口</button>
+        <button type="button" data-go="settings">桌面设置</button>
+        <div class="sep"></div>
+        <button type="button" class="danger">退出应用</button>
+      </div>
+    </header>
+
+    <div class="body">
+      <nav class="rail" aria-label="导航">
+        <div class="logo">XF<em>Ai</em>Music</div>
+        <div class="rail-label">总览</div>
+        <button type="button" class="on" data-go="overview">屏目录</button>
+        <div class="rail-label">壳 · 托盘</div>
+        <button type="button" data-go="boot">启动探测</button>
+        <button type="button" data-go="first-run">安装后首启</button>
+        <button type="button" data-go="home">壳·产品 WebView</button>
+        <button type="button" data-go="fail">API 失败</button>
+        <button type="button" data-go="singleton">单实例</button>
+        <button type="button" data-go="tray">关到托盘</button>
+        <button type="button" class="sub" data-go="tray-balloon">托盘气泡</button>
+        <div class="rail-label">离线</div>
+        <button type="button" data-go="offline">配额总览</button>
+        <button type="button" class="sub" data-go="offline-manage">缓存管理列表</button>
+        <button type="button" class="sub" data-go="offline-skel">列表骨架</button>
+        <button type="button" class="sub" data-go="offline-empty">空缓存</button>
+        <button type="button" class="sub" data-go="offline-nomatch">无匹配</button>
+        <button type="button" class="sub" data-go="offline-progress">批量进度</button>
+        <button type="button" class="sub" data-go="offline-full">配额满</button>
+        <button type="button" data-go="cold">无网冷启动</button>
+        <button type="button" class="sub" data-go="queue-blocked">队列阻断</button>
+        <div class="rail-label">播控 · 设置 · 标本</div>
+        <button type="button" data-go="keys">媒体键</button>
+        <button type="button" class="sub" data-go="keys-empty">空队列</button>
+        <button type="button" class="sub" data-go="mutex">制作台互斥</button>
+        <button type="button" data-go="settings">桌面设置</button>
+        <button type="button" class="sub" data-go="settings-ro">设置只读</button>
+        <button type="button" data-go="specimen">控件态标本</button>
+        <button type="button" data-go="overlays">浮层合集</button>
+        <button type="button" data-go="coverage">覆盖自检 · 可求批</button>
+        <div class="rail-foot">三补完成 · 可求批准<br />≠ 第三方品牌 IP</div>
+      </nav>
+
+      <main class="stage">
+        <div class="demo-bar">
+          <span class="grp">Wave13 三补全套 · 产品 WebView IA · 控件态 · 首启/气泡/骨架 · 主题切换 · 可求批</span>
+          <button type="button" data-go="overview">总览</button>
+          <button type="button" data-go="coverage">自检</button>
+          <button type="button" data-go="first-run">首启</button>
+          <button type="button" data-go="boot">启动</button>
+          <button type="button" data-go="home">WebView</button>
+          <button type="button" data-go="fail">失败</button>
+          <button type="button" data-go="singleton">单实例</button>
+          <button type="button" data-go="tray">托盘</button>
+          <button type="button" data-go="tray-balloon">气泡</button>
+          <button type="button" data-go="offline">配额</button>
+          <button type="button" data-go="offline-manage">管理</button>
+          <button type="button" data-go="offline-skel">骨架</button>
+          <button type="button" data-go="offline-empty">空</button>
+          <button type="button" data-go="offline-nomatch">无匹配</button>
+          <button type="button" data-go="offline-progress">进度</button>
+          <button type="button" data-go="offline-full">满</button>
+          <button type="button" data-go="cold">冷启动</button>
+          <button type="button" data-go="queue-blocked">阻断</button>
+          <button type="button" data-go="keys">键</button>
+          <button type="button" data-go="keys-empty">空队列</button>
+          <button type="button" data-go="mutex">互斥</button>
+          <button type="button" data-go="settings">设置</button>
+          <button type="button" data-go="settings-ro">只读</button>
+          <button type="button" data-go="specimen">标本</button>
+          <button type="button" data-go="overlays">浮层</button>
+          <button type="button" id="tog-width">宽↔窄</button>
+          <button type="button" id="tog-theme2">主题</button>
+        </div>
+
+        <div class="stage-scroll">
+          <!-- OVERVIEW -->
+          <section class="screen on" id="overview">
+            <p class="eyebrow">Wave13 · 视觉范围</p>
+            <h1>深度桌面 · 完整产品态原型</h1>
+            <p class="lede">壳内嵌产品侧栏 IA · 托盘/离线/媒体键 · 控件态标本齐全。本包已达 V-Scope 求批标准。</p>
+            <div class="banner ok">视觉包状态：三补完成 · 可回复「批准视觉设计 · Wave13」</div>
+            <div class="card map">
+              <h2>必画屏</h2>
+              <a href="#" data-go="coverage">覆盖自检</a>
+              <a href="#" data-go="first-run">首启</a>
+              <a href="#" data-go="boot">启动</a>
+              <a href="#" data-go="home">产品 WebView</a>
+              <a href="#" data-go="fail">API 失败</a>
+              <a href="#" data-go="singleton">单实例</a>
+              <a href="#" data-go="tray">托盘</a>
+              <a href="#" data-go="tray-balloon">气泡</a>
+              <a href="#" data-go="offline">配额</a>
+              <a href="#" data-go="offline-manage">缓存管理</a>
+              <a href="#" data-go="offline-skel">骨架</a>
+              <a href="#" data-go="offline-empty">空</a>
+              <a href="#" data-go="offline-nomatch">无匹配</a>
+              <a href="#" data-go="offline-progress">进度</a>
+              <a href="#" data-go="offline-full">满额</a>
+              <a href="#" data-go="cold">冷启动</a>
+              <a href="#" data-go="queue-blocked">队列阻断</a>
+              <a href="#" data-go="keys">媒体键</a>
+              <a href="#" data-go="keys-empty">空队列</a>
+              <a href="#" data-go="mutex">互斥</a>
+              <a href="#" data-go="settings">设置</a>
+              <a href="#" data-go="settings-ro">只读</a>
+              <a href="#" data-go="specimen">控件态</a>
+              <a href="#" data-go="overlays">浮层</a>
+            </div>
+            <div class="grid2">
+              <div class="card">
+                <h2>未画清单</h2>
+                <p class="sub">macOS · 开机自启 · 自动更新商店 · 托盘全功能迷你播放器 · Seek/随机 · 多设备同步 · 第三方品牌皮肤/IP</p>
+              </div>
+              <div class="card">
+                <h2>铺满 · 缩放 · 锚点不变</h2>
+                <p class="sub">全宽铺满；字号/控件用 clamp；窄档仅示意宽度，结构不搬家。点「宽↔窄锚点」。</p>
+                <div class="width-pair" style="margin-top:10px">
+                  <div class="width-frame">宽 · 导航+主区+底栏<div class="fake"></div></div>
+                  <div class="width-frame">窄 · 同锚点<div class="fake"></div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="boot">
+            <p class="eyebrow">SHELL · 冷启动</p>
+            <h1>正在连接本机服务…</h1>
+            <p class="lede">单实例启动后探测 FastAPI；未就绪不进工作室。</p>
+            <div class="card fail-stage" data-testid="desktop-boot">
+              <div class="spin"></div>
+              <h2>探测 <span class="code" style="color:var(--text)">localhost:18082/health</span></h2>
+              <p class="sub">超时 → 诚实失败页</p>
+              <div class="actions" style="justify-content:center">
+                <button type="button" class="btn" disabled>进入工作室</button>
+                <button type="button" class="btn ghost" data-go="fail">模拟超时</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="first-run">
+            <p class="eyebrow">安装后首启</p>
+            <h1>欢迎使用 XFAiMusic Desktop</h1>
+            <p class="lede">安装包首次打开：确认本机 API 端口、关窗到托盘默认开、进入熟悉的工作室。</p>
+            <div class="card fail-stage" style="min-height:280px">
+              <div class="logo" style="border:0;margin:0;font-size:28px">XF<em>Ai</em>Music</div>
+              <p class="sub" style="margin:8px 0 16px">Windows · Tauri · 与 Web 同源能力</p>
+              <div class="radio-row" style="text-align:left;max-width:320px;margin:0 auto 12px">
+                <label><input type="radio" name="fr" checked class="check" /> 关窗到托盘（推荐）</label>
+                <label><input type="radio" name="fr" class="check" /> 关窗即退出</label>
+              </div>
+              <div class="actions" style="justify-content:center">
+                <button type="button" class="btn primary" data-go="boot">开始</button>
+                <button type="button" class="btn ghost" data-go="settings">高级设置</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="home">
+            <p class="eyebrow">壳正常 · WebView</p>
+            <h1>桌面窗内的完整产品壳</h1>
+            <p class="lede">侧栏命名对齐产品约定：工程/词库/成员/制作台/音乐/歌单/正在播放/生成/歌词/乐理/版本/导出/模型/设置。</p>
+            <div class="banner ok">API 18082 · 单实例 · 关窗→托盘</div>
+            <div class="webview" data-testid="desktop-webview">
+              <div class="wv-nav" aria-label="产品导航">
+                <div class="g">工作区</div>
+                <button type="button">工程</button>
+                <button type="button">词库</button>
+                <button type="button">成员</button>
+                <div class="g">创作</div>
+                <button type="button">制作台</button>
+                <button type="button">生成</button>
+                <button type="button">歌词</button>
+                <button type="button">乐理</button>
+                <button type="button">版本</button>
+                <button type="button">导出</button>
+                <div class="g">听歌</div>
+                <button type="button">音乐</button>
+                <button type="button">歌单</button>
+                <button type="button" class="on">正在播放</button>
+                <div class="g">系统</div>
+                <button type="button">模型</button>
+                <button type="button">设置</button>
+              </div>
+              <div class="wv-main">
+                <h2>正在播放</h2>
+                <p class="sub">雾港 · Demo · 工作区曲库</p>
+                <div class="peak" aria-hidden="true"></div>
+                <div class="actions">
+                  <button type="button" class="btn primary">播放/暂停</button>
+                  <button type="button" class="btn" data-go="offline">离线缓存</button>
+                  <button type="button" class="btn ghost" data-go="keys">媒体键说明</button>
+                </div>
+                <div class="mini-bar">
+                  <div class="cover"></div>
+                  <div class="meta"><div class="t">雾港 · Demo</div><div class="a">队列 3 首</div></div>
+                  <div class="ctrl" aria-hidden="true">⏮ ❚❚ ⏭</div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="fail">
+            <div class="fail-stage" data-testid="desktop-api-fail">
+              <div class="mark">!</div>
+              <h1>还连不上本机服务</h1>
+              <p class="code">DESKTOP_API_UNREACHABLE</p>
+              <p class="lede" style="margin:8px auto 0;text-align:center">不静默进空壳。确认 API 或端口。</p>
+              <div class="actions" style="justify-content:center">
+                <button type="button" class="btn primary" data-go="boot">再试一次</button>
+                <button type="button" class="btn">退出应用</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="singleton">
+            <p class="eyebrow">单实例</p>
+            <h1>再次启动会聚焦已有窗口</h1>
+            <p class="lede">第二进程不新开空壳；唤起现窗并 Toast 提示。</p>
+            <div class="banner warn">已有实例在运行 · 已聚焦主窗口</div>
+            <div class="card">
+              <h2>行为</h2>
+              <p class="sub">mutex / single-instance 插件 · 深链参数可交给现窗</p>
+              <div class="actions">
+                <button type="button" class="btn primary" id="btn-singleton-toast">模拟二次启动提示</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="tray">
+            <p class="eyebrow">TRAY</p>
+            <h1>关掉窗口，音乐还在</h1>
+            <p class="lede">默认关到托盘；真正离开用危险项「退出」。</p>
+            <div class="tray-scene">
+              <div>
+                <div class="card">
+                  <h2>关窗行为</h2>
+                  <div class="switch-row">
+                    <div><strong>关闭窗口到托盘</strong><p class="sub">推荐</p></div>
+                    <input type="checkbox" checked aria-label="关闭到托盘" />
+                  </div>
+                </div>
+                <div class="taskbar"><div class="app-ico"></div><span class="sub">任务栏 · 仍在运行</span></div>
+              </div>
+              <div class="tray-menu" data-testid="tray-menu">
+                <div class="head"><strong>XFAiMusic</strong><span>正在播放 · 雾港 · Demo</span></div>
+                <button type="button">显示主窗口</button>
+                <div class="sep"></div>
+                <button type="button" class="danger">退出</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="tray-balloon">
+            <p class="eyebrow">托盘气泡</p>
+            <h1>关窗后给一句轻提示</h1>
+            <p class="lede">非模态气泡：应用仍在托盘运行。可关；不阻断听歌。</p>
+            <div class="card" style="min-height:220px;position:relative">
+              <p class="sub">模拟桌面右下角</p>
+              <div class="taskbar" style="position:absolute;left:16px;right:16px;bottom:16px">
+                <div class="app-ico"></div>
+                <span class="sub">托盘区</span>
+              </div>
+              <div class="balloon on" style="position:absolute" data-testid="tray-balloon">
+                <strong>XFAiMusic 仍在运行</strong>
+                <span class="sub">已最小化到托盘 · 点击图标可还原</span>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="offline">
+            <div class="crumb"><button type="button" class="back" data-go="overview">← 返回总览</button><a data-go="overview">桌面</a><span>/</span><span>离线缓存</span></div>
+            <p class="eyebrow">OFFLINE-DEEP</p>
+            <h1>缓存空间一眼看清</h1>
+            <p class="lede">用量 + 入口进完整缓存管理（搜索/批选/分页）。</p>
+            <div class="card" data-testid="offline-quota">
+              <div style="display:flex;justify-content:space-between"><h2>本地缓存</h2><span style="font-family:var(--mono);font-size:12px;color:var(--text-dim)">1.24 / 2.00 GB</span></div>
+              <div class="quota"><i style="width:62%"></i></div>
+              <div class="actions">
+                <button type="button" class="btn primary" data-go="offline-progress">缓存当前歌单</button>
+                <button type="button" class="btn" data-go="offline-manage">打开缓存管理</button>
+                <button type="button" class="btn ghost" id="btn-drawer">清理…</button>
+              </div>
+            </div>
+          </section>
+
+          <!-- CACHE MANAGE · list capabilities -->
+          <section class="screen" id="offline-manage">
+            <div class="crumb">
+              <button type="button" class="back" data-go="offline">← 返回配额</button>
+              <a data-go="overview">桌面</a><span>/</span><a data-go="offline">离线</a><span>/</span><span>缓存管理</span>
+            </div>
+            <p class="eyebrow">缓存管理列表</p>
+            <h1>本地副本</h1>
+            <p class="lede"># 序号 · 搜索 · 筛选 · 排序 · 表/卡 · 列设置 · 批删 · 分页（本波离线主列表）。</p>
+            <div class="toolbar">
+              <input class="search" type="search" placeholder="搜索曲名 / 来源…" aria-label="搜索缓存" />
+              <div class="seg" role="group" aria-label="视图">
+                <button type="button" class="on" id="view-table">表</button>
+                <button type="button" id="view-cards">卡</button>
+              </div>
+              <button type="button" class="btn icon" title="列设置" id="btn-cols">列</button>
+              <button type="button" class="btn primary">缓存所选歌单</button>
+            </div>
+            <div class="chips">
+              <button type="button" class="chip on">全部</button>
+              <button type="button" class="chip">已就绪</button>
+              <button type="button" class="chip">仅在线</button>
+              <button type="button" class="chip">高级：来源=歌单 ▕ 清除</button>
+            </div>
+            <div class="col-panel" id="col-panel" hidden>
+              <strong style="font-size:12px">列显隐</strong>
+              <label><input type="checkbox" class="check" checked disabled /> #</label>
+              <label><input type="checkbox" class="check" checked /> 曲目</label>
+              <label><input type="checkbox" class="check" checked /> 大小</label>
+              <label><input type="checkbox" class="check" checked /> 状态</label>
+              <label><input type="checkbox" class="check" /> 来源</label>
+              <button type="button" class="btn link" style="margin-top:6px">恢复默认</button>
+            </div>
+            <div class="batch-bar" id="batch-bar">
+              <strong>已选 2</strong>
+              <button type="button" class="btn" id="btn-batch-del">批量删除</button>
+              <button type="button" class="btn ghost" id="btn-batch-clear">取消选择</button>
+            </div>
+            <div class="table-wrap" id="table-view" data-testid="offline-manage-table">
+              <table>
+                <thead>
+                  <tr>
+                    <th><input type="checkbox" class="check" id="check-all" aria-label="全选" /></th>
+                    <th>#</th>
+                    <th class="sortable">曲目 <span class="ind">↓</span><span class="resize" title="拖拽调列宽示意"></span></th>
+                    <th class="sortable">大小<span class="resize" title="拖拽调列宽示意"></span></th>
+                    <th>状态</th>
+                    <th></th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr><td><input type="checkbox" class="check row-check" checked /></td><td>1</td><td><span class="art"></span>雾港 · Demo</td><td>4.2 MB</td><td><span class="badge ok">就绪</span></td><td><button type="button" class="btn link">删除</button></td></tr>
+                  <tr><td><input type="checkbox" class="check row-check" checked /></td><td>2</td><td><span class="art"></span>午夜和弦</td><td>5.1 MB</td><td><span class="badge ok">就绪</span></td><td><button type="button" class="btn link">删除</button></td></tr>
+                  <tr><td><input type="checkbox" class="check row-check" /></td><td>3</td><td><span class="art"></span>雨声 · 导入</td><td>8.0 MB</td><td><span class="badge ok">就绪</span></td><td><button type="button" class="btn link">删除</button></td></tr>
+                  <tr><td><input type="checkbox" class="check row-check" /></td><td>4</td><td><span class="art"></span>港口夜色</td><td>—</td><td><span class="badge">在线</span></td><td><button type="button" class="btn link" disabled>删除</button></td></tr>
+                  <tr><td><input type="checkbox" class="check row-check" /></td><td>5</td><td><span class="art"></span>低语间奏</td><td>—</td><td><span class="badge">在线</span></td><td><button type="button" class="btn link" disabled>删除</button></td></tr>
+                  <tr><td><input type="checkbox" class="check row-check" /></td><td>6</td><td><span class="art"></span>晨雾 · Take2</td><td>3.8 MB</td><td><span class="badge ok">就绪</span></td><td><button type="button" class="btn link">删除</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="cards-grid" id="card-view">
+              <div class="c"><div class="big"></div><strong>雾港 · Demo</strong><p class="sub">就绪 · 4.2 MB</p></div>
+              <div class="c"><div class="big"></div><strong>午夜和弦</strong><p class="sub">就绪 · 5.1 MB</p></div>
+              <div class="c"><div class="big"></div><strong>雨声 · 导入</strong><p class="sub">就绪 · 8.0 MB</p></div>
+              <div class="c"><div class="big"></div><strong>港口夜色</strong><p class="sub">在线</p></div>
+              <div class="c"><div class="big"></div><strong>低语间奏</strong><p class="sub">在线</p></div>
+              <div class="c"><div class="big"></div><strong>晨雾 · Take2</strong><p class="sub">就绪 · 3.8 MB</p></div>
+            </div>
+            <div class="pager">
+              <span>共 18 条 · 每页 6 · #=页内序号</span>
+              <div class="pages">
+                <button type="button" class="on">1</button>
+                <button type="button">2</button>
+                <button type="button">3</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="offline-skel">
+            <div class="crumb"><button type="button" class="back" data-go="offline-manage">← 返回管理</button></div>
+            <p class="eyebrow">加载骨架</p>
+            <h1>缓存列表加载中</h1>
+            <p class="lede">E2 骨架示范 · 不假绿空表。</p>
+            <div class="card" data-testid="offline-skeleton">
+              <div class="skel h"></div>
+              <div class="skel" style="width:80%"></div>
+              <div class="skel" style="width:90%"></div>
+              <div class="skel" style="width:70%"></div>
+              <div class="skel" style="width:85%"></div>
+              <div class="skel" style="width:60%"></div>
+            </div>
+          </section>
+
+          <section class="screen" id="offline-empty">
+            <div class="crumb"><button type="button" class="back" data-go="offline">← 返回</button></div>
+            <p class="eyebrow">空态</p>
+            <h1>还没有任何离线副本</h1>
+            <div class="card">
+              <div class="empty" data-testid="offline-empty">
+                <svg width="64" height="48" viewBox="0 0 64 48" fill="none" aria-hidden="true">
+                  <rect x="8" y="14" width="48" height="28" rx="6" stroke="#6e655c" stroke-width="2"/>
+                  <path d="M20 28h24M24 34h16" stroke="#6e655c" stroke-width="2" stroke-linecap="round"/>
+                  <circle cx="32" cy="12" r="6" stroke="#e8a87c" stroke-width="2"/>
+                </svg>
+                <p>缓存为空</p>
+                <p class="sub">OFFLINE_CACHE_EMPTY</p>
+                <div class="actions" style="justify-content:center">
+                  <button type="button" class="btn primary" data-go="offline-progress">开始缓存歌单</button>
+                  <button type="button" class="btn" disabled>离线播放</button>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="offline-nomatch">
+            <div class="crumb"><button type="button" class="back" data-go="offline-manage">← 返回管理</button></div>
+            <p class="eyebrow">无匹配</p>
+            <h1>没有符合条件的缓存</h1>
+            <div class="toolbar">
+              <input class="search" type="search" value="爵士鼓循环" />
+              <button type="button" class="chip on">已就绪</button>
+            </div>
+            <div class="empty">
+              <p>无匹配结果</p>
+              <p class="sub">试试清除筛选或换个关键词</p>
+              <button type="button" class="btn" data-go="offline-manage">清除条件</button>
+            </div>
+          </section>
+
+          <section class="screen" id="offline-progress">
+            <p class="eyebrow">批量进度</p>
+            <h1>正在写入本地缓存…</h1>
+            <div class="card" data-testid="offline-batch">
+              <div class="banner warn">3 / 5 完成 · 1 跳过（已存在）</div>
+              <h2>夜班写作 · 歌单</h2>
+              <div class="progress"><i style="width:60%"></i></div>
+              <p class="sub" style="font-family:var(--mono)">60%</p>
+              <table style="width:100%;margin-top:10px">
+                <tr><td>1</td><td>雾港 · Demo</td><td><span class="badge ok">完成</span></td></tr>
+                <tr><td>2</td><td>午夜和弦</td><td><span class="badge ok">完成</span></td></tr>
+                <tr><td>3</td><td>雨声 · 导入</td><td><span class="badge warn">进行中</span></td></tr>
+                <tr><td>4</td><td>港口夜色</td><td><span class="badge">排队</span></td></tr>
+                <tr><td>5</td><td>低语间奏</td><td><span class="badge">排队</span></td></tr>
+              </table>
+            </div>
+          </section>
+
+          <section class="screen" id="offline-full">
+            <p class="eyebrow">配额满</p>
+            <h1>空间不够，先清理再缓存</h1>
+            <div class="banner err">OFFLINE_QUOTA_EXCEEDED · 新缓存已拒绝</div>
+            <div class="card">
+              <div style="display:flex;justify-content:space-between"><h2>本地缓存</h2><span class="code">2.00 / 2.00 GB</span></div>
+              <div class="quota full"><i></i></div>
+              <div class="actions">
+                <button type="button" class="btn primary" id="btn-drawer2">清理缓存…</button>
+                <button type="button" class="btn" disabled>继续缓存</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="cold">
+            <p class="eyebrow">无网冷启动</p>
+            <h1>断网也能打开听歌主路径</h1>
+            <div class="banner warn">OFFLINE_MODE_READONLY · AI/写操作已禁用</div>
+            <div class="card">
+              <div class="status-pill bad"><span class="pulse"></span> 无网络</div>
+              <table style="width:100%;margin-top:12px">
+                <thead><tr><th>#</th><th>曲目</th><th></th></tr></thead>
+                <tbody>
+                  <tr><td>1</td><td>雾港 · Demo</td><td><button type="button" class="btn primary" style="height:32px">播放</button></td></tr>
+                  <tr><td>2</td><td>午夜和弦</td><td><button type="button" class="btn primary" style="height:32px">播放</button></td></tr>
+                  <tr><td>3</td><td>港口夜色 · <span class="code">MISSING</span></td><td><button type="button" class="btn" style="height:32px" disabled>不可播</button></td></tr>
+                  <tr><td>4</td><td>低语间奏</td><td><button type="button" class="btn" style="height:32px" disabled>不可播</button></td></tr>
+                  <tr><td>5</td><td>晨雾 · Take2</td><td><button type="button" class="btn primary" style="height:32px">播放</button></td></tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <section class="screen" id="queue-blocked">
+            <p class="eyebrow">离线队列诚实</p>
+            <h1>含未缓存曲 · 不整队假播</h1>
+            <div class="banner err">OFFLINE_QUEUE_BLOCKED · 队列含不可离线曲目</div>
+            <div class="card">
+              <h2>播放全部 · 已拦截</h2>
+              <p class="sub">可改：仅播已缓存 · 或先批量缓存缺口</p>
+              <table style="width:100%;margin-top:10px">
+                <tr><td>1</td><td>雾港 · Demo</td><td><span class="badge ok">可播</span></td></tr>
+                <tr><td>2</td><td>港口夜色</td><td><span class="badge warn">缺缓存</span></td></tr>
+                <tr><td>3</td><td>低语间奏</td><td><span class="badge warn">缺缓存</span></td></tr>
+              </table>
+              <div class="actions">
+                <button type="button" class="btn primary">仅播已缓存</button>
+                <button type="button" class="btn" data-go="offline-progress">先缓存缺口</button>
+                <button type="button" class="btn" disabled>播放全部</button>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="keys">
+            <p class="eyebrow">MEDIAKEY</p>
+            <h1>耳机键只指挥听歌</h1>
+            <div class="now-mini">
+              <div class="cover"></div>
+              <div style="flex:1"><strong>雾港 · Demo</strong><div class="sub">Media Session 已挂载</div></div>
+              <span class="badge ok">听歌线</span>
+            </div>
+            <div class="keys" data-testid="media-keys">
+              <div class="key" data-key="prev"><div class="glyph">⏮</div><div class="lab">上一首</div></div>
+              <div class="key" data-key="pp"><div class="glyph">❚❚</div><div class="lab">播放/暂停</div></div>
+              <div class="key" data-key="next"><div class="glyph">⏭</div><div class="lab">下一首</div></div>
+            </div>
+          </section>
+
+          <section class="screen" id="keys-empty">
+            <p class="eyebrow">空队列</p>
+            <h1>没有可播曲目时，不装成功</h1>
+            <div class="banner err">QUEUE_EMPTY · 媒体键已忽略</div>
+            <div class="now-mini">
+              <div class="cover"></div>
+              <div style="flex:1"><strong>未在播放</strong><div class="sub">请加入队列</div></div>
+              <span class="badge">空</span>
+            </div>
+            <div class="keys" style="opacity:0.45">
+              <div class="key"><div class="glyph">⏮</div><div class="lab">无效</div></div>
+              <div class="key"><div class="glyph">▶</div><div class="lab">无效</div></div>
+              <div class="key"><div class="glyph">⏭</div><div class="lab">无效</div></div>
+            </div>
+          </section>
+
+          <section class="screen" id="mutex">
+            <p class="eyebrow">互斥</p>
+            <h1>制作台试听时，媒体键不抢控</h1>
+            <div class="banner warn">试听进行中 · 媒体键已让路 · 结束试听后再接管</div>
+            <div class="grid2">
+              <div class="card">
+                <h2>制作台</h2>
+                <p class="sub">片段试听 · 波形区</p>
+                <div class="progress"><i style="width:35%;background:var(--warn)"></i></div>
+                <button type="button" class="btn">结束试听</button>
+              </div>
+              <div class="card">
+                <h2>系统媒体键</h2>
+                <p class="sub">按下 → no-op + Toast（不切听歌队列）</p>
+                <div class="keys">
+                  <div class="key" data-key="mutex"><div class="glyph">❚❚</div><div class="lab">被忽略</div></div>
+                </div>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="settings">
+            <div class="crumb">
+              <button type="button" class="back" data-go="home">← 返回壳</button>
+              <a data-go="overview">桌面</a><span>/</span><span>设置</span>
+            </div>
+            <p class="eyebrow">桌面设置</p>
+            <h1>关窗、托盘与启动偏好</h1>
+            <p class="lede">Tabs · Select 展开 · 校验 · 主/次/文字按钮同屏。</p>
+            <div class="tabs" role="tablist">
+              <button type="button" class="on" data-tab="win">窗口与托盘</button>
+              <button type="button" data-tab="off">离线</button>
+              <button type="button" data-tab="about">关于</button>
+            </div>
+            <div class="card tab-pane" id="tab-win" data-testid="desktop-settings">
+              <div class="switch-row">
+                <div><strong>关闭窗口到托盘</strong><p class="sub">关窗隐藏，保留进程</p></div>
+                <input type="checkbox" checked />
+              </div>
+              <div class="switch-row">
+                <div><strong>托盘显示正在播放摘要</strong><p class="sub">仅曲名一行</p></div>
+                <input type="checkbox" checked />
+              </div>
+              <div style="margin-top:12px">
+                <label style="font-size:12px;color:var(--text-dim)">关窗策略（单选）</label>
+                <div class="radio-row">
+                  <label><input type="radio" name="close" checked class="check" /> 关闭到托盘</label>
+                  <label><input type="radio" name="close" class="check" /> 关闭即退出</label>
+                </div>
+              </div>
+              <div class="field" style="margin-top:14px">
+                <label>启动后默认打开</label>
+                <div class="select-wrap">
+                  <div class="select-box"><span>听歌 · 正在播放</span><span>▾</span></div>
+                  <div class="select-menu" data-testid="select-open">
+                    <button type="button" class="cur">听歌 · 正在播放</button>
+                    <button type="button">制作台</button>
+                    <button type="button">我的歌单</button>
+                    <button type="button">离线缓存</button>
+                  </div>
+                </div>
+              </div>
+              <div class="field err">
+                <label>自定义 API 端口（高级）</label>
+                <input type="text" value="abc" aria-invalid="true" />
+                <div class="hint">请输入 1–65535 的数字</div>
+              </div>
+              <div class="actions">
+                <button type="button" class="btn primary">保存</button>
+                <button type="button" class="btn">取消</button>
+                <button type="button" class="btn link">恢复默认</button>
+              </div>
+            </div>
+            <div class="card tab-pane" id="tab-off" hidden>
+              <div class="switch-row" style="border-top:0;padding-top:0">
+                <div><strong>默认配额上限</strong><p class="sub">2.00 GB（本波固定示意）</p></div>
+                <span style="font-family:var(--mono);font-size:12px">2.00 GB</span>
+              </div>
+              <p class="sub">满额策略：拒绝新缓存 · OFFLINE_QUOTA_EXCEEDED</p>
+            </div>
+            <div class="card tab-pane" id="tab-about" hidden>
+              <div class="dl">
+                <dt>产品</dt><dd>XFAiMusic Desktop</dd>
+                <dt>壳</dt><dd>Tauri · Windows</dd>
+                <dt>版本</dt><dd>0.4.0-w13（示意）</dd>
+              </div>
+            </div>
+          </section>
+
+          <section class="screen" id="settings-ro">
+            <div class="crumb"><button type="button" class="back" data-go="settings">← 返回编辑</button></div>
+            <p class="eyebrow">只读查看</p>
+            <h1>当前桌面偏好</h1>
+            <div class="card">
+              <div class="dl">
+                <dt>关窗到托盘</dt><dd>开</dd>
+                <dt>托盘摘要</dt><dd>开</dd>
+                <dt>启动默认</dt><dd>听歌 · 正在播放</dd>
+                <dt>API 端口</dt><dd>18082</dd>
+              </div>
+              <div class="actions"><button type="button" class="btn" data-go="settings">编辑</button></div>
+            </div>
+          </section>
+
+          <section class="screen" id="specimen">
+            <p class="eyebrow">控件态标本</p>
+            <h1>默认 · 悬停 · 焦点 · 禁用 · 加载</h1>
+            <p class="lede">V-Depth C 控件态一屏收齐；Tab 可见焦点环。</p>
+            <div class="specimen-grid">
+              <div class="cell"><button type="button" class="btn primary">主按钮</button><div class="lab">默认</div></div>
+              <div class="cell"><button type="button" class="btn primary hover-demo">主按钮</button><div class="lab">悬停</div></div>
+              <div class="cell"><button type="button" class="btn primary" autofocus>主按钮</button><div class="lab">焦点（点此 Tab）</div></div>
+              <div class="cell"><button type="button" class="btn primary" disabled>主按钮</button><div class="lab">禁用</div></div>
+              <div class="cell"><button type="button" class="btn primary loading-demo">保存</button><div class="lab">加载中</div></div>
+              <div class="cell"><button type="button" class="btn">次按钮</button><div class="lab">次级</div></div>
+              <div class="cell"><button type="button" class="btn link">文字按钮</button><div class="lab">文字</div></div>
+              <div class="cell"><input class="search" placeholder="搜索聚焦态" style="width:100%" /><div class="lab">输入</div></div>
+            </div>
+          </section>
+
+          <section class="screen" id="coverage">
+            <p class="eyebrow">覆盖自检</p>
+            <h1>V-Scope 已齐 · 可求批准</h1>
+            <p class="lede">再往下扩属于范围外（见未画）。请审阅后批准，避免无目标无限迭代。</p>
+            <div class="card">
+              <ul class="check-list">
+                <li>壳：首启 · 探测 · WebView IA · API 失败 · 单实例</li>
+                <li>托盘：关窗策略 · 菜单危险退出 · 气泡</li>
+                <li>离线：配额 · 管理列表能力 · 空/无匹配/骨架/进度/满 · 冷启动 · 队列阻断</li>
+                <li>播控：媒体键 · 空队列 · 制作台互斥</li>
+                <li>设置：Tabs · 单选 · Select 展开 · 校验 · 只读</li>
+                <li>浮层：Toast · Modal · Drawer · 窗口菜单</li>
+                <li>系统：控件态标本 · 主题切换 · 流体铺满 · focus-visible</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h2>未画（诚实）</h2>
+              <p class="sub">macOS · 开机自启 · 自动更新商店 · 托盘全功能迷你播放器 · Seek/随机 · 多设备同步 · 第三方品牌 IP</p>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn primary" data-go="overview">回总览过目</button>
+            </div>
+          </section>
+
+          <section class="screen" id="overlays">
+            <p class="eyebrow">浮层合集</p>
+            <h1>Toast · Modal · Drawer · 窗口菜单</h1>
+            <div class="card">
+              <div class="actions">
+                <button type="button" class="btn" id="btn-toast">Toast</button>
+                <button type="button" class="btn primary" id="btn-modal">Modal 清理确认</button>
+                <button type="button" class="btn" id="btn-drawer3">Drawer 勾选清理</button>
+                <button type="button" class="btn" id="btn-menu">窗口菜单（含危险退出）</button>
+              </div>
+              <p class="sub" style="margin-top:10px">托盘菜单见「关到托盘」；Select 展开见「桌面设置」。</p>
+            </div>
+          </section>
+        </div>
+
+        <div class="toast" id="toast"></div>
+        <div class="modal-back" id="modal">
+          <div class="modal">
+            <h2 style="margin:0 0 8px;font-size:16px">删除 2 首离线副本？</h2>
+            <p class="sub">不可撤销。在线曲目不受影响。</p>
+            <div class="actions">
+              <button type="button" class="btn primary" id="modal-ok">确认删除</button>
+              <button type="button" class="btn ghost" id="modal-cancel">取消</button>
+            </div>
+          </div>
+        </div>
+        <div class="drawer-back" id="drawer">
+          <div class="drawer" data-testid="clean-drawer">
+            <div class="crumb"><button type="button" class="back" id="drawer-close">← 关闭</button></div>
+            <h2 style="margin:0 0 8px">清理本地缓存</h2>
+            <p class="sub">勾选要删除的就绪副本</p>
+            <label style="display:flex;gap:8px;padding:8px 0"><input type="checkbox" class="check" checked /> 雾港 · Demo</label>
+            <label style="display:flex;gap:8px;padding:8px 0"><input type="checkbox" class="check" checked /> 午夜和弦</label>
+            <label style="display:flex;gap:8px;padding:8px 0"><input type="checkbox" class="check" /> 晨雾 · Take2</label>
+            <div class="actions">
+              <button type="button" class="btn primary" id="drawer-ok">删除所选</button>
+              <button type="button" class="btn ghost" id="drawer-cancel">取消</button>
+            </div>
+          </div>
+        </div>
+      </main>
+    </div>
+  </div>
+
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    const railBtns = [...document.querySelectorAll(".rail button[data-go]")];
+    const toast = document.getElementById("toast");
+    const shell = document.getElementById("shell");
+    const modal = document.getElementById("modal");
+    const drawer = document.getElementById("drawer");
+    const winDrop = document.getElementById("win-dropdown");
+    const batchBar = document.getElementById("batch-bar");
+
+    function go(id) {
+      screens.forEach((s) => s.classList.toggle("on", s.id === id));
+      railBtns.forEach((b) => b.classList.toggle("on", b.getAttribute("data-go") === id));
+      modal.classList.remove("on");
+      drawer.classList.remove("on");
+      winDrop.classList.remove("on");
+    }
+    document.querySelectorAll("[data-go]").forEach((el) => {
+      el.addEventListener("click", (e) => {
+        e.preventDefault();
+        go(el.getAttribute("data-go"));
+      });
+    });
+
+    function showToast(msg) {
+      toast.textContent = msg;
+      toast.classList.add("on");
+      setTimeout(() => toast.classList.remove("on"), 2400);
+    }
+
+    document.getElementById("tog-width")?.addEventListener("click", () => {
+      shell.classList.toggle("demo-narrow");
+      showToast(shell.classList.contains("demo-narrow") ? "窄档示意 · 锚点不变" : "全宽铺满");
+    });
+
+    function togTheme() {
+      const next = shell.getAttribute("data-listen-theme") === "listen-glow" ? "studio-booth" : "listen-glow";
+      shell.setAttribute("data-listen-theme", next);
+      showToast(next === "listen-glow" ? "主题 · listen-glow" : "主题 · 听音室暖墨");
+    }
+    document.getElementById("tog-theme")?.addEventListener("click", (e) => { e.stopPropagation(); togTheme(); });
+    document.getElementById("tog-theme2")?.addEventListener("click", togTheme);
+
+    document.querySelectorAll(".key[data-key]").forEach((k) => {
+      k.addEventListener("click", () => {
+        k.classList.add("hit");
+        setTimeout(() => k.classList.remove("hit"), 120);
+        if (k.dataset.key === "mutex") showToast("试听中 · 媒体键已忽略");
+        else showToast("媒体键 → PlayerEngine · " + k.dataset.key);
+      });
+    });
+
+    function openDrawer() { drawer.classList.add("on"); }
+    function closeDrawer() { drawer.classList.remove("on"); }
+    ["btn-drawer", "btn-drawer2", "btn-drawer3"].forEach((id) => {
+      document.getElementById(id)?.addEventListener("click", openDrawer);
+    });
+    document.getElementById("drawer-close")?.addEventListener("click", closeDrawer);
+    document.getElementById("drawer-cancel")?.addEventListener("click", closeDrawer);
+    document.getElementById("drawer-ok")?.addEventListener("click", () => {
+      closeDrawer();
+      modal.classList.add("on");
+    });
+
+    document.getElementById("btn-modal")?.addEventListener("click", () => modal.classList.add("on"));
+    document.getElementById("btn-batch-del")?.addEventListener("click", () => modal.classList.add("on"));
+    document.getElementById("modal-cancel")?.addEventListener("click", () => modal.classList.remove("on"));
+    document.getElementById("modal-ok")?.addEventListener("click", () => {
+      modal.classList.remove("on");
+      showToast("已删除所选离线副本（演示）");
+      batchBar?.classList.remove("on");
+    });
+    document.getElementById("btn-toast")?.addEventListener("click", () => showToast("示例 Toast · 轻反馈"));
+    document.getElementById("btn-singleton-toast")?.addEventListener("click", () => showToast("已有实例 · 已聚焦主窗口"));
+
+    document.getElementById("win-menu-btn")?.addEventListener("click", (e) => {
+      e.stopPropagation();
+      winDrop.classList.toggle("on");
+    });
+    document.getElementById("btn-menu")?.addEventListener("click", () => {
+      winDrop.classList.add("on");
+      showToast("右上角窗口菜单已展开");
+    });
+    document.addEventListener("click", () => winDrop.classList.remove("on"));
+
+    document.querySelectorAll(".chips .chip").forEach((c) => {
+      c.addEventListener("click", () => {
+        c.parentElement.querySelectorAll(".chip").forEach((x) => x.classList.remove("on"));
+        c.classList.add("on");
+      });
+    });
+
+    const tableView = document.getElementById("table-view");
+    const cardView = document.getElementById("card-view");
+    document.getElementById("view-table")?.addEventListener("click", () => {
+      document.getElementById("view-table").classList.add("on");
+      document.getElementById("view-cards").classList.remove("on");
+      tableView.style.display = "block";
+      cardView.classList.remove("on");
+    });
+    document.getElementById("view-cards")?.addEventListener("click", () => {
+      document.getElementById("view-cards").classList.add("on");
+      document.getElementById("view-table").classList.remove("on");
+      tableView.style.display = "none";
+      cardView.classList.add("on");
+    });
+
+    document.getElementById("btn-cols")?.addEventListener("click", () => {
+      const p = document.getElementById("col-panel");
+      p.hidden = !p.hidden;
+    });
+
+    function syncBatch() {
+      const n = [...document.querySelectorAll(".row-check:checked")].length;
+      if (n > 0) {
+        batchBar.classList.add("on");
+        batchBar.querySelector("strong").textContent = "已选 " + n;
+      } else batchBar.classList.remove("on");
+    }
+    document.querySelectorAll(".row-check").forEach((c) => c.addEventListener("change", syncBatch));
+    document.getElementById("check-all")?.addEventListener("change", (e) => {
+      document.querySelectorAll(".row-check").forEach((c) => { c.checked = e.target.checked; });
+      syncBatch();
+    });
+    document.getElementById("btn-batch-clear")?.addEventListener("click", () => {
+      document.querySelectorAll(".row-check, #check-all").forEach((c) => { c.checked = false; });
+      syncBatch();
+    });
+    syncBatch();
+
+    document.querySelectorAll(".tabs button").forEach((t) => {
+      t.addEventListener("click", () => {
+        document.querySelectorAll(".tabs button").forEach((x) => x.classList.remove("on"));
+        t.classList.add("on");
+        ["win", "off", "about"].forEach((id) => {
+          const pane = document.getElementById("tab-" + id);
+          if (pane) pane.hidden = t.getAttribute("data-tab") !== id;
+        });
+      });
+    });
+
+    document.querySelectorAll(".select-menu button").forEach((b) => {
+      b.addEventListener("click", () => {
+        document.querySelectorAll(".select-menu button").forEach((x) => x.classList.remove("cur"));
+        b.classList.add("cur");
+        const box = b.closest(".select-wrap")?.querySelector(".select-box span");
+        if (box) box.textContent = b.textContent;
+      });
+    });
+  </script>
+</body>
+</html>

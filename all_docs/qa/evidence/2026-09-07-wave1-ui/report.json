@@ -1,0 +1,172 @@
+[
+  {
+    "name": "login→projects",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:工程",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:词库",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:成员",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:制作台",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:生成",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:歌词",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:乐理",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:版本",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:导出",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:模型",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "nav:设置",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "studio:制作台标题",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "studio:启用声音或运输",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "studio:轨标签",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "studio:段落条",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "generate:页",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "generate:运行时选择",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "generate:配置模型入口",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "generate:未配置/未测通阻止或提示",
+    "ok": true,
+    "detail": "测通 — 请先到「模型」页保存并测通（需 Mureka Key）\n\n打开模型 →\n开始生成\n取消任务\n配置模型\n\n运行时未测通 — 请先到「模型」页保存并测通（需 Mureka Key）\n\n说明\n\nWave1 · Mureka · 未配置拦截\n\ncloud 默认 music_provider=mureka\n无 Key / 未测通 → 禁止开跑\n成功落盘后才 succeeded\n打开未配置态指引 →"
+  },
+  {
+    "name": "regen:局部重生",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "regen:轨道勾选",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "models:四runtime",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "models:测通",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "models:能力绑定",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "versions:页",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "versions:A/B试听",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "versions:W2并排灰态",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "versions:未就绪标签",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "export:页",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "export:清单",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "export:missing诚实",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "export:无假mp3宣称",
+    "ok": true,
+    "detail": ""
+  },
+  {
+    "name": "viewer:只读提示或禁写",
+    "ok": true,
+    "detail": ""
+  }
+]

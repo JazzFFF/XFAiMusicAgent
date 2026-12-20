@@ -1,0 +1,23 @@
+:root {
+  /* Listening booth · night studio — shared with Wave15 */
+  --ink: #0c0a09;
+  --bg-0: #12100e;
+  --bg-1: #1a1714;
+  --bg-2: #24201b;
+  --bg-3: #2e2923;
+  --line: #3d362e;
+  --text: #f5f0e8;
+  --text-dim: #a89f93;
+  --accent: #e8a87c;
+  --accent-dim: #c4875a;
+  --accent-2: #7eb8a2;
+  --warn: #e0b35a;
+  --danger: #d4786a;
+  --glow: rgba(232, 168, 124, 0.14);
+  --font: "Outfit", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Fraunces", "Songti SC", "Noto Serif SC", serif;
+  --mono: "IBM Plex Mono", "Cascadia Code", monospace;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  --rail-w: clamp(180px, 16vw, 220px);
+  --focus: #e8a87c;
+}

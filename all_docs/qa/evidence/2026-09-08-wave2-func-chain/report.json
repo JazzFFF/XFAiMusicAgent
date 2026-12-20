@@ -1,0 +1,96 @@
+{
+  "rows": [
+    {
+      "name": "登录",
+      "ui": "进入工程列表",
+      "http": "POST /auth/login → 200",
+      "biz": "access_token",
+      "back": "/projects",
+      "ok": true,
+      "detail": "url=http://127.0.0.1:3082/projects api=200"
+    },
+    {
+      "name": "建工程打开制作台",
+      "ui": "制作台可见",
+      "http": "POST → 200",
+      "biz": "pid=20",
+      "back": "studio",
+      "ok": true,
+      "detail": "pid=20"
+    },
+    {
+      "name": "夹具双变体+master（非 GEN）",
+      "ui": "—",
+      "http": "DB upsert",
+      "biz": "variant A=46 B=47 + global master",
+      "back": "供并排/导出",
+      "ok": true,
+      "detail": "A=46 B=47"
+    },
+    {
+      "name": "A/B 并排加载试听",
+      "ui": "并排对比区 + 听 A/B 可用",
+      "http": "variants=200 assets=200",
+      "biz": "双 ready · 共享 playhead UI",
+      "back": "可对比 / 正在听",
+      "ok": true,
+      "detail": "can_load=True listen=True"
+    },
+    {
+      "name": "离线生成拦截",
+      "ui": "OFFLINE_AI_BLOCKED / 离线文案",
+      "http": "POST /ai/jobs → None（期望无成功）",
+      "biz": "前端拦，不 succeeded",
+      "back": "无成片成功卡",
+      "ok": true,
+      "detail": "offline_ui=True job=None"
+    },
+    {
+      "name": "制作台离线条",
+      "ui": "offline-bar / 离线提示",
+      "http": "—",
+      "biz": "CAP-AUDIO-08 UI",
+      "back": "AI 入口可禁用",
+      "ok": true,
+      "detail": "bar · offline_word=True"
+    },
+    {
+      "name": "导出真 MP3",
+      "ui": "清单含 master.mp3",
+      "http": "preview=200 POST export=200",
+      "biz": "zip 内非 RIFF · ffmpeg",
+      "back": "下载包可验",
+      "ok": true,
+      "detail": "mp3_ok=True man={'file': 'master.mp3', 'status': 'ready', 'note': 'ffmpeg libmp3lame', 'role': 'master'} settings=200"
+    },
+    {
+      "name": "local MusicGen 测通",
+      "ui": "本地已测通或失败诚实",
+      "http": "POST health → 200",
+      "biz": "musicgen_local probe",
+      "back": "状态区",
+      "ok": true,
+      "detail": "healthy_ui=True status=200"
+    },
+    {
+      "name": "local 整曲链路",
+      "ui": "成功卡或失败码",
+      "http": "POST jobs=200 id=16",
+      "biz": "status=succeeded source=?",
+      "back": "制作台可听（若 succeeded）",
+      "ok": true,
+      "detail": "status=succeeded source="
+    },
+    {
+      "name": "CAP-GEN-10 PRODUCT",
+      "ui": "—",
+      "http": "—",
+      "biz": "PARTIAL fixture/未装真模型",
+      "back": "书面 PARTIAL 除非真 MusicGen",
+      "ok": true,
+      "detail": "PARTIAL"
+    }
+  ],
+  "pass": 10,
+  "fail": 0
+}

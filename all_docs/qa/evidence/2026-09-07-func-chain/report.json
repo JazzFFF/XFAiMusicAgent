@@ -1,0 +1,294 @@
+{
+  "chains": [
+    {
+      "name": "登录失败",
+      "ui": "错账密点登录，仍停留/有错误",
+      "http": "POST /auth/login → 401",
+      "biz": "401 未签发 token",
+      "back": "不进工程页",
+      "ok": true,
+      "detail": "{'method': 'POST', 'url': 'http://127.0.0.1:18082/auth/login', 'status': 401, 'body': '{\"detail\":\"邮箱或密码错误\"}'}"
+    },
+    {
+      "name": "登录成功",
+      "ui": "进入 /projects",
+      "http": "POST /auth/login → 200",
+      "biz": "返回 access_token + workspaces",
+      "back": "工程列表可见",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "建工程并打开制作台",
+      "ui": "制作台页：启用声音/NOT_READY",
+      "http": "POST projects=200; assets=200",
+      "biz": "工程落库；锁获取；assets 列表",
+      "back": "AUDIO_NOT_READY 或尚无资产文案",
+      "ok": true,
+      "detail": "pid=11 assets_status=200"
+    },
+    {
+      "name": "模型测通（无配置）",
+      "ui": "提示失败/未配置，非假绿成功",
+      "http": "PUT save=200; POST health=503",
+      "biz": "RT_NOT_CONFIGURED / RT_PROBE_FAILED；healthy 不写真绿",
+      "back": "状态区非「已测通」成功态",
+      "ok": true,
+      "detail": "{'method': 'POST', 'url': 'http://127.0.0.1:18082/workspaces/1/ai/runtimes/cloud/health', 'status': 503, 'body': '{\"detail\":{\"code\":\"RT_NOT_CONFIGURED\",\"message\":\"未配置 Mureka API Key（config 或 MUREKA_API_KEY）\",\"latency_ms\":0,\"ok\":false}}'}"
+    },
+    {
+      "name": "生成开跑拦截（无测通/无 Key）",
+      "ui": "红字/提示拦截，无成功成片卡",
+      "http": "POST /ai/jobs → None（可无请求=前端拦）",
+      "biz": "RT_UNHEALTHY / GEN_NOT_CONFIGURED；禁 stub succeeded",
+      "back": "无「去制作台试听」成功态",
+      "ok": true,
+      "detail": "local=True api=None"
+    },
+    {
+      "name": "导出清单 preview",
+      "ui": "表中有 missing / master.mp3 禁假说明",
+      "http": "GET .../export/preview → 200",
+      "biz": "manifest 诚实；无假 ready 音频",
+      "back": "UI 与 manifest 一致显示 missing",
+      "ok": true,
+      "detail": "200"
+    },
+    {
+      "name": "导出 zip 业务内容",
+      "ui": "触发打包下载",
+      "http": "POST .../export → 200",
+      "biz": "zip 含 manifest；音频 missing；无假 mp3 文件",
+      "back": "UI 可再次刷新清单",
+      "ok": true,
+      "detail": "zip_ok=True"
+    },
+    {
+      "name": "版本新建变体",
+      "ui": "列表多一行 / AUDIO_NOT_READY",
+      "http": "POST .../variants → 200",
+      "biz": "变体落库",
+      "back": "听 A/B 在未就绪禁用",
+      "ok": true,
+      "detail": "{'method': 'POST', 'url': 'http://127.0.0.1:18082/projects/11/variants', 'status': 200, 'body': '{\"id\":29}'}"
+    },
+    {
+      "name": "A/B 未就绪禁用",
+      "ui": "听 A 按钮 disabled",
+      "http": "（无播放请求）",
+      "biz": "无 master ready → 禁止试听",
+      "back": "不发起 stream",
+      "ok": true,
+      "detail": "disabled=True"
+    },
+    {
+      "name": "夹具资产→列表/解锁/拉流",
+      "ui": "制作台显示 ready；可点启用试听",
+      "http": "GET assets; GET stream → 200",
+      "biz": "夹具 upsert checksum=dfadf67b5cd5 ready=True",
+      "back": "stream 200；运输条可用",
+      "ok": true,
+      "detail": "fixture_id=2 stream={'method': 'GET', 'url': 'http://127.0.0.1:18082/projects/11/assets/2/stream', 'status': 200, 'body': ''}"
+    },
+    {
+      "name": "AudioEngine 播放控件",
+      "ui": "点击 ▶ 后可暂停态或时间走动",
+      "http": "（解码在浏览器 Web Audio）",
+      "biz": "AudioContext + BufferSource 启动",
+      "back": "播放按钮态变化",
+      "ok": true,
+      "detail": "body_has_pause=True"
+    },
+    {
+      "name": "Viewer 禁建工程",
+      "ui": "新建失败或权限不足文案",
+      "http": "POST .../projects → 403",
+      "biz": "403 权限不足",
+      "back": "不导航到制作台成功",
+      "ok": true,
+      "detail": "{'method': 'POST', 'url': 'http://127.0.0.1:18082/workspaces/1/projects', 'status': 403, 'body': '{\"detail\":\"权限不足\"}'} body=\t打开\n\t7\t验收工程\t130\tAm\t暗波\t3\t打开\n\t8\t验收工程\t130\tAm\t暗波\t3\t打开\n\t9\t验收工程\t130\tAm\t暗波\t3\t打开\n\t10\t验收工程\t130\tAm\t暗波\t3\t打开\n\t11\t验收工程\t130\tAm\t暗波\t3\t打开"
+    }
+  ],
+  "api_sample": [
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/export/preview",
+      "status": 200,
+      "body": "{\"manifest\":[{\"file\":\"project_meta.json\",\"status\":\"ready\"},{\"file\":\"lyrics.json\",\"status\":\"missing\",\"note\":\"歌词缺失\"},{\"file\":\"lyrics.lrc\",\"status\":\"missing\"},{\"file\":\"master.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"master\"},{\"file\":\"stem_drums.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"drums\"},{\"file\":\"stem_bass.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"bass\"},{\"file\":\"stem_vocals.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"vocals\"},{\"file\":\"stem_other.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"other\"},{\"file\":\"master.mp3\",\"status\":\"missing\",\"note\":\"Wave1 不生成假 mp3（CAP-EXPORT）\"}]}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/export/preview",
+      "status": 200,
+      "body": "{\"manifest\":[{\"file\":\"project_meta.json\",\"status\":\"ready\"},{\"file\":\"lyrics.json\",\"status\":\"missing\",\"note\":\"歌词缺失\"},{\"file\":\"lyrics.lrc\",\"status\":\"missing\"},{\"file\":\"master.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"master\"},{\"file\":\"stem_drums.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"drums\"},{\"file\":\"stem_bass.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"bass\"},{\"file\":\"stem_vocals.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"vocals\"},{\"file\":\"stem_other.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"other\"},{\"file\":\"master.mp3\",\"status\":\"missing\",\"note\":\"Wave1 不生成假 mp3（CAP-EXPORT）\"}]}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18082/projects/11/export",
+      "status": 200,
+      "body": ""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/export/preview",
+      "status": 200,
+      "body": "{\"manifest\":[{\"file\":\"project_meta.json\",\"status\":\"ready\"},{\"file\":\"lyrics.json\",\"status\":\"missing\",\"note\":\"歌词缺失\"},{\"file\":\"lyrics.lrc\",\"status\":\"missing\"},{\"file\":\"master.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"master\"},{\"file\":\"stem_drums.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"drums\"},{\"file\":\"stem_bass.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"bass\"},{\"file\":\"stem_vocals.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"vocals\"},{\"file\":\"stem_other.wav\",\"status\":\"missing\",\"note\":\"无资产\",\"role\":\"other\"},{\"file\":\"master.mp3\",\"status\":\"missing\",\"note\":\"Wave1 不生成假 mp3（CAP-EXPORT）\"}]}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/variants",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":28,\"name\":\"v1 初稿\",\"starred\":false,\"parent_id\":null,\"is_current\":true,\"created_at\":\"2026-09-07T08:22:18.281547\"}]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/variants",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":28,\"name\":\"v1 初稿\",\"starred\":false,\"parent_id\":null,\"is_current\":true,\"created_at\":\"2026-09-07T08:22:18.281547\"}]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets?variant_id=28",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets?variant_id=28",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18082/projects/11/variants",
+      "status": 200,
+      "body": "{\"id\":29}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/variants",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":28,\"name\":\"v1 初稿\",\"starred\":false,\"parent_id\":null,\"is_current\":true,\"created_at\":\"2026-09-07T08:22:18.281547\"},{\"index\":2,\"id\":29,\"name\":\"v2 变体\",\"starred\":false,\"parent_id\":28,\"is_current\":false,\"created_at\":\"2026-09-07T08:22:29.397745\"}]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets?variant_id=28",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets?variant_id=29",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets",
+      "status": 200,
+      "body": "[]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11",
+      "status": 200,
+      "body": "{\"id\":11,\"workspace_id\":1,\"name\":\"功能链工程-69338\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"current_variant_id\":28,\"revision\":1}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11",
+      "status": 200,
+      "body": "{\"id\":11,\"workspace_id\":1,\"name\":\"功能链工程-69338\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"current_variant_id\":28,\"revision\":1}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/lock",
+      "status": 200,
+      "body": "{\"locked\":true,\"holder\":\"demo@example.com\",\"expires_at\":\"2026-09-07T08:42:18.584698\",\"readonly\":false}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/lock",
+      "status": 200,
+      "body": "{\"locked\":true,\"holder\":\"demo@example.com\",\"expires_at\":\"2026-09-07T08:42:18.584698\",\"readonly\":false}"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18082/projects/11/lock",
+      "status": 200,
+      "body": "{\"holder\":\"demo@example.com\",\"expires_at\":\"2026-09-07T08:42:30.673829\",\"readonly\":false}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets",
+      "status": 200,
+      "body": "[{\"id\":2,\"project_id\":11,\"variant_id\":null,\"role\":\"master\",\"format\":\"wav\",\"duration_ms\":1200,\"checksum\":\"dfadf67b5cd581e26bd730c3af15c588d70c94c8269a05ea12633a9672864162\",\"ready\":true,\"revision\":2,\"peaks\":[0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2],\"stream_path\":\"/projects/11/assets/2/stream\"}]"
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18082/projects/11/lock",
+      "status": 200,
+      "body": "{\"holder\":\"demo@example.com\",\"expires_at\":\"2026-09-07T08:42:30.793007\",\"readonly\":false}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets",
+      "status": 200,
+      "body": "[{\"id\":2,\"project_id\":11,\"variant_id\":null,\"role\":\"master\",\"format\":\"wav\",\"duration_ms\":1200,\"checksum\":\"dfadf67b5cd581e26bd730c3af15c588d70c94c8269a05ea12633a9672864162\",\"ready\":true,\"revision\":2,\"peaks\":[0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2,0.2],\"stream_path\":\"/projects/11/assets/2/stream\"}]"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/projects/11/assets/2/stream",
+      "status": 200,
+      "body": ""
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18082/auth/login",
+      "status": 200,
+      "body": "{\"access_token\":\"eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJzdWIiOiIyIiwiZW1haWwiOiJ2aWV3ZXJAZXhhbXBsZS5jb20iLCJleHAiOjE3ODg4NTU3NTV9.CSqVmLEK-ePZbQRpe714RtXs3NPQvjjJ8gkLNENN5R4\",\"token_type\":\"bearer\",\"user\":{\"id\":2,\"email\":\"viewer@example.com\",\"display_name\":\"客户-A\"},\"workspaces\":[{\"id\":1,\"name\":\"星火工作室\",\"role\":\"viewer\"}]}"
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/workspaces/1/projects",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":11,\"name\":\"功能链工程-69338\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:22:18.281547\",\"revision\":1},{\"index\":2,\"id\":10,\"name\":\"功能链工程-69301\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:21:41.168750\",\"revision\":1},{\"index\":3,\"id\":9,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-07T08:17:37.655702\",\"revision\":2},{\"index\":4,\"id\":8,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:59:35.973380\",\"revision\":2},{\"index\":5,\"id\":7,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:58:12.114476\",\"revision\":2},{\"index\":6,\"id\":6,\"name\":\"t\",\"bpm\":120,\"key\":\"Am\",\"style\":\"x\",\"variant_count\""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/workspaces/1/projects",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":11,\"name\":\"功能链工程-69338\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:22:18.281547\",\"revision\":1},{\"index\":2,\"id\":10,\"name\":\"功能链工程-69301\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:21:41.168750\",\"revision\":1},{\"index\":3,\"id\":9,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-07T08:17:37.655702\",\"revision\":2},{\"index\":4,\"id\":8,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:59:35.973380\",\"revision\":2},{\"index\":5,\"id\":7,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:58:12.114476\",\"revision\":2},{\"index\":6,\"id\":6,\"name\":\"t\",\"bpm\":120,\"key\":\"Am\",\"style\":\"x\",\"variant_count\""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/workspaces/1/projects",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":11,\"name\":\"功能链工程-69338\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:22:18.281547\",\"revision\":1},{\"index\":2,\"id\":10,\"name\":\"功能链工程-69301\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:21:41.168750\",\"revision\":1},{\"index\":3,\"id\":9,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-07T08:17:37.655702\",\"revision\":2},{\"index\":4,\"id\":8,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:59:35.973380\",\"revision\":2},{\"index\":5,\"id\":7,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:58:12.114476\",\"revision\":2},{\"index\":6,\"id\":6,\"name\":\"t\",\"bpm\":120,\"key\":\"Am\",\"style\":\"x\",\"variant_count\""
+    },
+    {
+      "method": "GET",
+      "url": "http://127.0.0.1:18082/workspaces/1/projects",
+      "status": 200,
+      "body": "[{\"index\":1,\"id\":11,\"name\":\"功能链工程-69338\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:22:18.281547\",\"revision\":1},{\"index\":2,\"id\":10,\"name\":\"功能链工程-69301\",\"bpm\":128,\"key\":\"Am\",\"style\":\"电子/暗波\",\"variant_count\":2,\"updated_at\":\"2026-09-07T08:21:41.168750\",\"revision\":1},{\"index\":3,\"id\":9,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-07T08:17:37.655702\",\"revision\":2},{\"index\":4,\"id\":8,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:59:35.973380\",\"revision\":2},{\"index\":5,\"id\":7,\"name\":\"验收工程\",\"bpm\":130,\"key\":\"Am\",\"style\":\"暗波\",\"variant_count\":3,\"updated_at\":\"2026-09-06T09:58:12.114476\",\"revision\":2},{\"index\":6,\"id\":6,\"name\":\"t\",\"bpm\":120,\"key\":\"Am\",\"style\":\"x\",\"variant_count\""
+    },
+    {
+      "method": "POST",
+      "url": "http://127.0.0.1:18082/workspaces/1/projects",
+      "status": 403,
+      "body": "{\"detail\":\"权限不足\"}"
+    }
+  ]
+}

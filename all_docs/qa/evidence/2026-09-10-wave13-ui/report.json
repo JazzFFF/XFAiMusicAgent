@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "name": "desktop API fail gate",
+      "ok": true,
+      "detail": "DESKTOP_API_UNREACHABLE"
+    },
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "close-to-tray control",
+      "ok": true,
+      "detail": "checkbox"
+    },
+    {
+      "name": "close-to-tray toggle",
+      "ok": true,
+      "detail": "was=True now=False"
+    },
+    {
+      "name": "offline quota panel",
+      "ok": true,
+      "detail": "0 B / 2.00 GB"
+    },
+    {
+      "name": "offline batch button",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "offline manage table",
+      "ok": true,
+      "detail": ""
+    },
+    {
+      "name": "media event dispatch",
+      "ok": true,
+      "detail": ""
+    }
+  ]
+}

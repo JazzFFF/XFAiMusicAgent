@@ -1,0 +1,50 @@
+:root {
+  /* Listening booth · night studio */
+  --ink: #0c0a09;
+  --bg-0: #12100e;
+  --bg-1: #1a1714;
+  --bg-2: #24201b;
+  --bg-3: #2e2923;
+  --line: #3d362e;
+  --text: #f5f0e8;
+  --text-dim: #a89f93;
+  --accent: #e8a87c;
+  --accent-dim: #c4875a;
+  --accent-2: #7eb8a2;
+  --warn: #e0b35a;
+  --danger: #d4786a;
+  --mini-bg: #161310;
+  --mini-accent: #e8a87c;
+  --cover-tint: #3a3228;
+  --glow: rgba(232, 168, 124, 0.14);
+  --font: "Outfit", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --font-display: "Fraunces", "Songti SC", "Noto Serif SC", serif;
+  --mono: "IBM Plex Mono", "Cascadia Code", monospace;
+  --radius: 10px;
+  --ease: cubic-bezier(0.22, 1, 0.36, 1);
+  /* adaptive-fill-scale：流体尺度，禁止整壳 zoom */
+  --fs-base: clamp(12px, 0.55vw + 9px, 15px);
+  --fs-h1: clamp(22px, 1.6vw + 14px, 30px);
+  --page-pad-x: clamp(16px, 2vw, 28px);
+  --space: clamp(6px, 0.4vw + 4px, 10px);
+  --ctrl-h: clamp(32px, 1.2vw + 24px, 40px);
+  --rail-w: clamp(180px, 16vw, 220px);
+  --focus: #e8a87c;
+}
+
+/* Wave12 听歌主题延续 · 桌面壳可切换示意 */
+[data-listen-theme="listen-glow"] {
+  --bg-0: #0a0f14;
+  --bg-1: #101820;
+  --bg-2: #182430;
+  --bg-3: #203040;
+  --line: #2d4455;
+  --text: #f0f7ff;
+  --text-dim: #8fb0c4;
+  --accent: #5eead4;
+  --accent-dim: #14b8a6;
+  --accent-2: #7dd3c0;
+  --glow: rgba(94, 234, 212, 0.12);
+  --mini-accent: #5eead4;
+  --focus: #5eead4;
+}

@@ -1,0 +1,59 @@
+{
+  "rows": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "library has play",
+      "ok": true,
+      "detail": "count=13"
+    },
+    {
+      "name": "mini mode-shuffle",
+      "ok": true,
+      "detail": "count=1"
+    },
+    {
+      "name": "shuffle clickable",
+      "ok": true,
+      "detail": "clicked"
+    },
+    {
+      "name": "export format select",
+      "ok": true,
+      "detail": "export-format"
+    },
+    {
+      "name": "export bitrate select",
+      "ok": true,
+      "detail": "export-bitrate"
+    },
+    {
+      "name": "export settings save",
+      "ok": true,
+      "detail": "saved wav_flac/320k"
+    },
+    {
+      "name": "export codecs banner",
+      "ok": true,
+      "detail": "ffmpeg ok · mp3_encode=true · flac_encode=true · 格式 wav_flac · 码率 320k · 可选 192k / 320k · 当前 6 项 missing"
+    },
+    {
+      "name": "generate runtime select",
+      "ok": true,
+      "detail": "generate-runtime"
+    },
+    {
+      "name": "mureka.s2 UI present",
+      "ok": true,
+      "detail": "gate=1"
+    },
+    {
+      "name": "mureka.s2 DISABLED banner",
+      "ok": true,
+      "detail": "MUREKA_S2_DISABLED · 未配置 Mureka Key，S2 未开通（禁止 stub 成功）"
+    }
+  ]
+}

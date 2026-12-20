@@ -1,0 +1,39 @@
+{
+  "rows": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "export codecs banner",
+      "ok": true,
+      "detail": "codecs.mp3_encode=true · ffmpeg ok · 设置格式 mp3 · 当前 2 项 missing"
+    },
+    {
+      "name": "library convert",
+      "ok": true,
+      "detail": "已转换 → mp3 · 新曲 #9（原件保留）"
+    },
+    {
+      "name": "lexicon replace brief",
+      "ok": true,
+      "detail": "brief=W9csv-55112 msg=已从词库替换 brief：W9csv-55112"
+    },
+    {
+      "name": "lexicon append regression",
+      "ok": true,
+      "detail": "before=11 after=28"
+    },
+    {
+      "name": "partner status chip",
+      "ok": true,
+      "detail": "未测通 / DISABLED"
+    },
+    {
+      "name": "drm column present",
+      "ok": true,
+      "detail": "drm cells=12"
+    }
+  ]
+}

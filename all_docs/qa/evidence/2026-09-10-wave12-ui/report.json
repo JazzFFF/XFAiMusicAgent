@@ -1,0 +1,44 @@
+{
+  "rows": [
+    {
+      "name": "login",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/projects"
+    },
+    {
+      "name": "create playlist",
+      "ok": true,
+      "detail": "UI歌单1789029154628"
+    },
+    {
+      "name": "default private chip",
+      "ok": true,
+      "detail": "private"
+    },
+    {
+      "name": "add track or empty honest",
+      "ok": true,
+      "detail": "items=True"
+    },
+    {
+      "name": "play all → mini or error code",
+      "ok": true,
+      "detail": "已播放全部 · 队列 1 首"
+    },
+    {
+      "name": "now playing page",
+      "ok": true,
+      "detail": "http://127.0.0.1:3082/now-playing"
+    },
+    {
+      "name": "switch listen-glow",
+      "ok": true,
+      "detail": "listen-glow|当前 · listen-glow"
+    },
+    {
+      "name": "switch studio-dark",
+      "ok": true,
+      "detail": "studio-dark"
+    }
+  ]
+}

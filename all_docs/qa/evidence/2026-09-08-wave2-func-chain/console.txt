@@ -1,0 +1,79 @@
+﻿PASS 登录 url=http://127.0.0.1:3082/projects api=200
+PASS 建工程打开制作台 pid=17
+PASS 夹具双变体+master（非 GEN） A=40 B=41
+PASS A/B 并排加载试听 XFAiMusic
+工作区
+星火工作室
+工作区
+曲
+工程
+库
+词库
+员
+成员
+创作
+台
+制作台
+生
+生成
+词
+歌词
+理
+乐理
+版
+版本
+出
+导出
+系统
+模
+模型
+设
+设置
+工具
+冲
+同步冲突
+星火工作室 / 版本
+已连接 API
+退出
+← 制作台
+版本
+新建变体
+
+A/B 并排双
+python : Traceback (most recent call last):
+所在位置 行:1 字符: 56
++ ... icAgent\apps\api"; python scripts/ui_func_chain_wave2.py 2>&1 | Out-F ...
++                        ~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~
+    + CategoryInfo          : NotSpecified: (Traceback (most recent call last)::String) [], RemoteException
+    + FullyQualifiedErrorId : NativeCommandError
+ 
+  File "<PROJECT_ROOT>\apps\api\scripts\ui_func_chain_wave2.py", line 454, in <module>
+    raise SystemExit(main())
+                     ^^^^^^
+  File "<PROJECT_ROOT>\apps\api\scripts\ui_func_chain_wave2.py", line 249, in main
+    page.goto(f"{WEB}/generate")
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\site-packages\playwright\sync_api\_generated.py", li
+ne 9875, in goto
+    self._sync(
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\site-packages\playwright\_impl\_sync_base.py", line 
+115, in _sync
+    return task.result()
+           ^^^^^^^^^^^^^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\site-packages\playwright\_impl\_page.py", line 560, 
+in goto
+    return await self._main_frame.goto(**locals_to_params(locals()))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\site-packages\playwright\_impl\_frame.py", line 156,
+ in goto
+    await self._channel.send(
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\site-packages\playwright\_impl\_connection.py", line
+ 76, in send
+    return await self._connection.wrap_api_call(
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "<USER_HOME>\AppData\Local\Programs\Python\Python312\Lib\site-packages\playwright\_impl\_connection.py", line
+ 632, in wrap_api_call
+    raise rewrite_error(error, f"{parsed_st['apiName']}: {error}") from None
+playwright._impl._errors.Error: Page.goto: net::ERR_INTERNET_DISCONNECTED at http://127.0.0.1:3082/generate
+Call log:
+  - navigating to "http://127.0.0.1:3082/generate", waiting until "load"
+

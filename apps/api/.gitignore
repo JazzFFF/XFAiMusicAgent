@@ -1,0 +1,7 @@
+# API local data (sqlite, audio assets, spikes)
+data/
+*.db
+.env
+__pycache__/
+*.pyc
+.pytest_cache/

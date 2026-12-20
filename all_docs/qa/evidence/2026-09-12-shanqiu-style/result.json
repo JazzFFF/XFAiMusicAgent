@@ -1,0 +1,53 @@
+{
+  "pipeline_id": 12,
+  "workspace_id": 1,
+  "project_id": 31,
+  "status": "succeeded",
+  "progress": 100,
+  "brief": "李健《山丘》气质：温暖木吉他与钢琴铺底，中板叙事民谣流行，开阔怀旧、空灵余韵，器乐为主，旋律悠长可吟唱感",
+  "goal_duration_sec": 210,
+  "want_lyrics": false,
+  "steps": [
+    {
+      "name": "lyric",
+      "status": "skipped",
+      "detail": "want_lyrics=false"
+    },
+    {
+      "name": "audio_segments",
+      "status": "done",
+      "detail": "7 segs"
+    },
+    {
+      "name": "stitch",
+      "status": "done",
+      "detail": "209580ms"
+    },
+    {
+      "name": "vocal",
+      "status": "skipped",
+      "detail": "want_vocals=false"
+    },
+    {
+      "name": "ingest",
+      "status": "done",
+      "detail": "asset=50"
+    }
+  ],
+  "segment_asset_ids": [],
+  "master_asset_id": 50,
+  "vocal_asset_id": null,
+  "lyrics_doc_id": null,
+  "track_id": 14,
+  "output_duration_ms": 209580,
+  "error_code": null,
+  "error_message": null,
+  "input_echo": {
+    "want_vocals": false,
+    "constraint_snapshot_id": null,
+    "goal_duration_sec": 210,
+    "has_constraints": false,
+    "duration_mode": "explicit",
+    "duration_enforce": true
+  }
+}

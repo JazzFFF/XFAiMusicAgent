@@ -1,0 +1,237 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XFAiMusicAgent — Wave10 导出/转换/Partner/DRM/REPLACE</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg-0); color: var(--text); font-size: 13px; line-height: 1.45; }
+    .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    .nav { background: linear-gradient(180deg, #12161c 0%, var(--bg-1) 40%); border-right: 1px solid var(--line); padding: 16px 12px; }
+    .brand { font-size: 16px; font-weight: 700; padding: 4px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .brand span { color: var(--accent-2); }
+    .nav-group-title { font-size: 10px; letter-spacing: 0.08em; color: #6a7a8c; padding: 0 10px 6px; text-transform: uppercase; }
+    .nav-item { width: 100%; text-align: left; background: transparent; border: 0; color: var(--text-dim); padding: 9px 10px; border-radius: 8px; cursor: pointer; font: inherit; margin-bottom: 2px; position: relative; }
+    .nav-item:hover { background: var(--bg-2); color: var(--text); }
+    .nav-item.active { background: rgba(34, 211, 238, 0.12); color: var(--text); font-weight: 600; }
+    .nav-item.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; background: var(--accent); border-radius: 0 2px 2px 0; }
+    .nav-item:disabled { opacity: 0.4; cursor: not-allowed; }
+    .main { padding: 20px 24px; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--text-dim); margin: 4px 0 0; font-size: 12px; }
+    .demo-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--bg-1); }
+    .demo-bar .grp { color: var(--text-dim); font-size: 11px; width: 100%; }
+    .btn { border: 1px solid var(--line); background: var(--bg-2); color: var(--text); border-radius: var(--radius); padding: 8px 12px; font: inherit; cursor: pointer; }
+    .btn.primary { background: rgba(34, 211, 238, 0.18); border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .banner { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin: 12px 0; background: var(--bg-2); color: var(--text-dim); }
+    .banner.err { border-color: var(--danger); color: #fecaca; }
+    .banner.ok { border-color: var(--accent-2); color: #a7f3d0; }
+    .banner.warn { border-color: var(--warn); color: #fde68a; }
+    .panel { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); padding: 14px; margin-bottom: 12px; }
+    .panel h3 { margin: 0 0 10px; font-size: 14px; }
+    .screen { display: none; }
+    .screen.on { display: block; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    table { width: 100%; border-collapse: collapse; font-size: 12px; }
+    th, td { text-align: left; padding: 6px 4px; border-bottom: 1px solid var(--line); }
+    th { color: var(--text-dim); }
+    .chip { display: inline-block; padding: 3px 8px; border-radius: 6px; border: 1px solid var(--line); font-size: 11px; }
+    .chip.on { border-color: var(--accent); color: var(--accent); }
+    .chip.ok { border-color: var(--accent-2); color: var(--accent-2); }
+    .chip.warn { border-color: var(--warn); color: var(--warn); }
+    .overview a { color: var(--accent); margin: 0 8px 8px 0; display: inline-block; }
+    .xf-input, select.xf-input { background: var(--bg-2); border: 1px solid var(--line); color: var(--text); border-radius: var(--radius); padding: 8px 10px; font: inherit; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav">
+      <div class="brand">XFAi<span>Music</span></div>
+      <div class="nav-group-title">工作区</div>
+      <button class="nav-item" data-go="lib">库 · 曲库</button>
+      <button class="nav-item" data-go="lex">库 · 词库</button>
+      <div class="nav-group-title">创作</div>
+      <button class="nav-item" data-go="export">出 · 导出</button>
+      <div class="nav-group-title">系统</div>
+      <button class="nav-item" data-go="partner">模 · Partner</button>
+    </aside>
+    <main class="main">
+      <div class="demo-bar">
+        <span class="grp">Wave10 演示态</span>
+        <button class="btn" data-go="overview">总览</button>
+        <button class="btn" data-go="export">导出·mp3</button>
+        <button class="btn" data-go="export-na">导出·UNAVAILABLE</button>
+        <button class="btn" data-go="convert">转换·成功</button>
+        <button class="btn" data-go="convert-fail">转换·失败</button>
+        <button class="btn" data-go="partner">Partner·DISABLED</button>
+        <button class="btn" data-go="partner-live">Partner·LIVE</button>
+        <button class="btn" data-go="drm-uns">DRM·UNSUPPORTED</button>
+        <button class="btn" data-go="drm-ok">DRM·已缓存</button>
+        <button class="btn" data-go="drm-exp">DRM·过期</button>
+        <button class="btn" data-go="lex">REPLACE vs 追加</button>
+      </div>
+
+      <section class="screen on" id="overview">
+        <h1>Wave10 · 视觉范围 V2</h1>
+        <p class="sub">真 MP3 · CONVERT wav↔mp3 · Partner LIVE · DRM UNSUPPORTED可出门 · 词库显式替换 · S3-Auto</p>
+        <div class="overview" style="margin-top:14px">
+          <a href="#" data-go="export">导出 mp3</a>
+          <a href="#" data-go="export-na">EXPORT_MP3_UNAVAILABLE</a>
+          <a href="#" data-go="convert">转换成功</a>
+          <a href="#" data-go="convert-fail">CONVERT_FAILED</a>
+          <a href="#" data-go="partner">DISABLED</a>
+          <a href="#" data-go="partner-live">LIVE</a>
+          <a href="#" data-go="drm-uns">DRM_UNSUPPORTED</a>
+          <a href="#" data-go="drm-ok">DRM 已缓存</a>
+          <a href="#" data-go="drm-exp">DRM_EXPIRED</a>
+          <a href="#" data-go="lex">替换/追加</a>
+        </div>
+        <div class="panel" style="margin-top:12px">
+          <h3>未画</h3>
+          <p class="sub" style="margin:0">flac · 视频转换 · 多供应商市场 · 防录屏级 DRM · Mureka S2</p>
+        </div>
+      </section>
+
+      <section class="screen" id="export">
+        <h1>导出 · 真 MP3</h1>
+        <p class="sub">CAP-EXPORT-MP3 · 禁 .mp3 内藏 WAV</p>
+        <div class="panel" style="margin-top:12px">
+          <h3>格式</h3>
+          <div class="row">
+            <label><input type="radio" name="fmt" /> 仅 WAV</label>
+            <label><input type="radio" name="fmt" checked /> master = MP3</label>
+          </div>
+          <div class="banner ok" style="margin-top:10px">codecs.mp3_encode=true · ffmpeg ok</div>
+          <ul class="sub">
+            <li>master.mp3 · 真 MPEG（契约验帧头）</li>
+            <li>manifest.json · checksum</li>
+          </ul>
+          <button class="btn primary">导出 zip</button>
+        </div>
+      </section>
+
+      <section class="screen" id="export-na">
+        <h1>导出 · 无编码器</h1>
+        <div class="banner err">EXPORT_MP3_UNAVAILABLE · 未检测到 ffmpeg · 请改用 WAV 或安装编码器</div>
+        <div class="panel">
+          <button class="btn primary" disabled>导出 MP3</button>
+          <button class="btn">改用仅 WAV</button>
+        </div>
+      </section>
+
+      <section class="screen" id="convert">
+        <h1>曲库 · 格式转换</h1>
+        <p class="sub">CAP-CONVERT · wav↔mp3 · 原件保留</p>
+        <div class="panel" style="margin-top:12px">
+          <table>
+            <thead><tr><th>#</th><th>曲目</th><th>format</th><th>操作</th></tr></thead>
+            <tbody>
+              <tr><td>1</td><td>Demo Track</td><td><span class="chip">wav</span></td><td><button class="btn primary">转换为 mp3</button></td></tr>
+              <tr><td>2</td><td>Demo Track (converted)</td><td><span class="chip ok">mp3</span></td><td><button class="btn">转换为 wav</button></td></tr>
+            </tbody>
+          </table>
+          <div class="banner ok">转换完成 · 新资产已登记 · 原件仍在</div>
+        </div>
+      </section>
+
+      <section class="screen" id="convert-fail">
+        <h1>转换 · 失败</h1>
+        <div class="banner err">CONVERT_FAILED · 源文件损坏 · 零写入</div>
+      </section>
+
+      <section class="screen" id="partner">
+        <h1>Partner · DISABLED</h1>
+        <div class="banner warn">PARTNER_LIB_DISABLED · 未配置真实 Key · 全网搜不可用（诚实态）</div>
+        <div class="panel">
+          <label class="sub">Provider</label>
+          <input class="xf-input" style="width:100%;margin:6px 0" value="partner.sandbox" />
+          <label class="sub">API Key</label>
+          <input class="xf-input" style="width:100%;margin:6px 0" type="password" value="" placeholder="未填写" />
+          <button class="btn primary">测通</button>
+          <button class="btn" disabled>全网搜索</button>
+        </div>
+      </section>
+
+      <section class="screen" id="partner-live">
+        <h1>Partner · LIVE</h1>
+        <div class="banner ok">probe healthy · source≠stub · lib_search=on</div>
+        <div class="panel">
+          <div class="row"><span class="chip on">LIVE</span><span class="chip ok">healthy</span></div>
+          <input class="xf-input" style="width:240px;margin:8px 0" value="夏夜" />
+          <button class="btn primary">全网搜索</button>
+          <table style="margin-top:10px">
+            <thead><tr><th>标题</th><th>source</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>夏夜微风</td><td><span class="chip">partner:acme</span></td><td><button class="btn">试听</button> <button class="btn primary">入库</button></td></tr>
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="screen" id="drm-uns">
+        <h1>DRM · UNSUPPORTED</h1>
+        <div class="banner warn">DRM_UNSUPPORTED · 当前 provider 未声明 offline · 本波诚实可出门</div>
+        <div class="panel">
+          <p>夏夜微风 · <span class="chip">partner:acme</span></p>
+          <button class="btn primary" disabled>下载离线</button>
+        </div>
+      </section>
+
+      <section class="screen" id="drm-ok">
+        <h1>DRM · 已授权缓存</h1>
+        <div class="banner ok">离线可播至 2026-10-09 · 断网可听</div>
+        <div class="panel row">
+          <button class="btn primary">播放（离线）</button>
+          <span class="chip ok">cached</span>
+        </div>
+      </section>
+
+      <section class="screen" id="drm-exp">
+        <h1>DRM · 过期</h1>
+        <div class="banner err">DRM_EXPIRED · 授权已失效 · 请重新下载或联网续期</div>
+        <button class="btn primary" disabled>播放</button>
+      </section>
+
+      <section class="screen" id="lex">
+        <h1>词库 · 追加 vs 替换</h1>
+        <p class="sub">CAP-LEXICON-REPLACE · 默认仍追加 · 替换须显式 CTA</p>
+        <div class="panel" style="margin-top:12px">
+          <p>已选：<strong>月光</strong></p>
+          <div class="row" style="margin-top:8px">
+            <button class="btn primary">插入 brief（追加）</button>
+            <button class="btn primary">替换 brief</button>
+            <button class="btn">替换当前段</button>
+          </div>
+        </div>
+        <div class="panel">
+          <h3>歌词 brief 预览</h3>
+          <p class="sub">追加后：夏日 月光</p>
+          <p class="sub">替换后：月光 <span class="chip on">全等</span></p>
+        </div>
+      </section>
+
+      <section class="screen" id="lib">
+        <h1>曲库（跳转示意）</h1>
+        <p class="sub">转换入口见「转换·成功」演示态</p>
+        <button class="btn" data-go="convert">打开转换示意</button>
+      </section>
+    </main>
+  </div>
+  <script>
+    const screens = [...document.querySelectorAll(".screen")];
+    function go(id) {
+      screens.forEach((s) => s.classList.toggle("on", s.id === id));
+      document.querySelectorAll(".nav-item[data-go]").forEach((n) => {
+        const g = n.getAttribute("data-go");
+        n.classList.toggle("active", g === id || (id.startsWith("export") && g === "export") || (id.startsWith("convert") && g === "lib") || (id.startsWith("partner") && g === "partner") || (id.startsWith("drm") && g === "lib") || (id === "lex" && g === "lex"));
+      });
+    }
+    document.querySelectorAll("[data-go]").forEach((el) => {
+      el.addEventListener("click", (e) => { e.preventDefault(); go(el.getAttribute("data-go")); });
+    });
+  </script>
+</body>
+</html>

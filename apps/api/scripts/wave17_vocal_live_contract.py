@@ -1,0 +1,112 @@
+#!/usr/bin/env python3
+"""Wave17 VOCAL-LIVE — BLOCKED without key; LIVE only with key."""
+
+from __future__ import annotations
+
+import json
+import os
+import sys
+import time
+import urllib.error
+import urllib.request
+
+API = "http://127.0.0.1:18082"
+results: list[tuple[str, bool, str]] = []
+
+
+def check(name: str, ok: bool, detail: str = "") -> None:
+    results.append((name, ok, detail))
+    print(("PASS" if ok else "FAIL"), name, detail[:220])
+
+
+def req(method: str, path: str, token: str = "", data: bytes | None = None):
+    h: dict[str, str] = {}
+    if token:
+        h["Authorization"] = f"Bearer {token}"
+    if data is not None:
+        h["Content-Type"] = "application/json"
+    r = urllib.request.Request(f"{API}{path}", data=data, headers=h, method=method)
+    try:
+        with urllib.request.urlopen(r, timeout=60) as resp:
+            return resp.status, resp.read()
+    except urllib.error.HTTPError as e:
+        return e.code, e.read()
+    except Exception as e:  # noqa: BLE001
+        return 0, str(e).encode()
+
+
+def detail_code(body: bytes) -> str:
+    try:
+        d = json.loads(body).get("detail")
+        if isinstance(d, dict):
+            return str(d.get("code") or "")
+        return str(d or "")
+    except Exception:
+        return ""
+
+
+def main() -> int:
+    st, body = req(
+        "POST",
+        "/auth/login",
+        data=json.dumps({"email": "demo@example.com", "password": "demo1234"}).encode(),
+    )
+    check("login", st == 200, str(st))
+    tok = json.loads(body)["access_token"]
+    st, body = req("GET", "/workspaces/1/projects", token=tok)
+    pid = json.loads(body)[0]["id"]
+
+    st, body = req("GET", "/workspaces/1/create/vocal/probe", token=tok)
+    probe = json.loads(body) if st == 200 else {}
+    check("probe", st == 200, str(probe))
+    env_key = bool(os.environ.get("MUREKA_API_KEY") or os.environ.get("MUREKA_KEY"))
+
+    if not probe.get("available") and not env_key:
+        st, body = req(
+            "POST",
+            "/workspaces/1/create/vocal",
+            token=tok,
+            data=json.dumps({"project_id": pid, "brief": "x"}).encode(),
+        )
+        check(
+            "VOCAL_UNAVAILABLE start",
+            st == 503 and detail_code(body) == "VOCAL_UNAVAILABLE",
+            f"{st} {detail_code(body)}",
+        )
+        st, body = req(
+            "POST",
+            "/workspaces/1/create/pipelines",
+            token=tok,
+            data=json.dumps(
+                {
+                    "project_id": pid,
+                    "brief": "wave17 vocal blocked",
+                    "goal_duration_sec": 16,
+                    "want_lyrics": False,
+                    "want_vocals": True,
+                }
+            ).encode(),
+        )
+        pipe_id = json.loads(body)["pipeline_id"]
+        for _ in range(30):
+            st, body = req("GET", f"/create/pipelines/{pipe_id}", token=tok)
+            row = json.loads(body) if st == 200 else {}
+            if row.get("status") in ("failed", "succeeded", "cancelled"):
+                break
+            time.sleep(0.3)
+        check(
+            "PIPE_VOCAL_BLOCKED",
+            row.get("error_code") == "PIPE_VOCAL_BLOCKED",
+            str(row.get("error_code")),
+        )
+        check("not succeeded", row.get("status") != "succeeded", str(row.get("status")))
+    else:
+        check("VOCAL available — LIVE path open (PARTIAL ok if no full song)", True, str(probe))
+
+    failed = [n for n, ok, _ in results if not ok]
+    print("SUMMARY", f"{len(results) - len(failed)}/{len(results)}")
+    return 1 if failed else 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

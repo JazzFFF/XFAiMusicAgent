@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XFAiMusicAgent — 正版全网搜原型 V1</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: var(--font); background: var(--bg-0); color: var(--text); font-size: 13px; line-height: 1.45; }
+    a { color: var(--accent); text-decoration: none; }
+    .app { display: grid; grid-template-columns: 248px 1fr; min-height: 100vh; }
+    .nav { background: linear-gradient(180deg, #12161c 0%, var(--bg-1) 40%); border-right: 1px solid var(--line); padding: 16px 12px; }
+    .brand { font-size: 16px; font-weight: 700; padding: 4px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .brand span { color: var(--accent-2); }
+    .nav-group-title { font-size: 10px; letter-spacing: 0.08em; color: #6a7a8c; padding: 0 10px 6px; text-transform: uppercase; }
+    .nav-item { width: 100%; display: flex; text-align: left; background: transparent; border: 0; color: var(--text-dim); padding: 9px 10px; border-radius: 8px; cursor: pointer; font: inherit; margin-bottom: 2px; position: relative; }
+    .nav-item:hover { background: var(--bg-2); color: var(--text); }
+    .nav-item.active { background: rgba(34, 211, 238, 0.12); color: var(--text); font-weight: 600; }
+    .nav-item.active::before { content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px; border-radius: 0 2px 2px 0; background: var(--accent); }
+    .nav-item:disabled { opacity: 0.4; cursor: not-allowed; }
+    .main { padding: 20px 24px; min-width: 0; }
+    h1 { margin: 0; font-size: 20px; }
+    h2 { font-size: 15px; margin: 16px 0 8px; }
+    .sub { color: var(--text-dim); margin: 4px 0 0; font-size: 12px; }
+    .demo-bar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; padding: 10px 12px; border: 1px dashed var(--line); border-radius: var(--radius); background: var(--bg-1); }
+    .btn { border: 1px solid var(--line); background: var(--bg-2); color: var(--text); border-radius: var(--radius); padding: 8px 12px; font: inherit; cursor: pointer; }
+    .btn.primary { background: rgba(34, 211, 238, 0.18); border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .banner { border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px; background: var(--bg-2); color: var(--text-dim); }
+    .banner.err { border-color: var(--danger); color: #fecaca; }
+    .banner.warn { border-color: var(--warn); color: #fde68a; }
+    .banner.ok { border-color: var(--accent-2); color: #a7f3d0; }
+    .tabs { display: flex; gap: 4px; margin-bottom: 12px; border-bottom: 1px solid var(--line); }
+    .tab { padding: 8px 14px; border: 0; background: transparent; color: var(--text-dim); font: inherit; cursor: pointer; border-bottom: 2px solid transparent; margin-bottom: -1px; }
+    .tab.on { color: var(--accent); border-bottom-color: var(--accent); font-weight: 600; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 12px; align-items: center; }
+    .xf-input, .xf-select { background: var(--bg-2); border: 1px solid var(--line); color: var(--text); border-radius: var(--radius); padding: 8px 10px; font: inherit; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); vertical-align: middle; }
+    th { color: var(--text-dim); font-size: 11px; }
+    .tag { display: inline-block; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); font-size: 11px; color: var(--text-dim); }
+    .tag.partner { border-color: var(--accent); color: var(--accent); }
+    .tag.ok { border-color: var(--accent-2); color: var(--accent-2); }
+    .empty { border: 1px dashed var(--line); border-radius: 12px; padding: 40px 24px; text-align: center; color: var(--text-dim); }
+    .screen { display: none; }
+    .screen.on { display: block; }
+    .panel { border: 1px solid var(--line); border-radius: 10px; background: var(--bg-1); padding: 14px; margin-top: 12px; }
+    .grid2 { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+    @media (max-width: 900px) { .app { grid-template-columns: 1fr; } .nav { display: none; } .grid2 { grid-template-columns: 1fr; } }
+    label.field { display: block; margin-bottom: 10px; color: var(--text-dim); font-size: 12px; }
+    label.field input, label.field select { display: block; width: 100%; margin-top: 4px; }
+    .matrix td, .matrix th { font-size: 12px; }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <aside class="nav">
+      <div class="brand">XFAi<span>Music</span></div>
+      <div class="nav-group-title">工作区</div>
+      <button type="button" class="nav-item" disabled>曲 · 工程</button>
+      <button type="button" class="nav-item" data-go="lib-disabled">听 · 曲库</button>
+      <button type="button" class="nav-item" data-go="lyrics-disabled">词 · 歌词</button>
+      <div class="nav-group-title">系统</div>
+      <button type="button" class="nav-item" data-go="cfg">模 · 模型</button>
+    </aside>
+    <main class="main">
+      <div class="demo-bar">
+        <button type="button" class="btn" data-go="overview">总览</button>
+        <button type="button" class="btn" data-go="cfg">Partner 配置</button>
+        <button type="button" class="btn" data-go="cfg-fail">探针失败</button>
+        <button type="button" class="btn" data-go="lib-disabled">全网搜禁用</button>
+        <button type="button" class="btn" data-go="lib-go">全网搜 GO</button>
+        <button type="button" class="btn" data-go="lib-empty">全网空结果</button>
+        <button type="button" class="btn" data-go="preview-deny">试听拒绝</button>
+        <button type="button" class="btn" data-go="ingested">已入库</button>
+        <button type="button" class="btn" data-go="lyrics-disabled">搜词禁用</button>
+        <button type="button" class="btn" data-go="lyrics-go">搜词 GO</button>
+        <button type="button" class="btn" data-go="lyrics-draft">导入草稿</button>
+      </div>
+
+      <section class="screen on" id="overview">
+        <h1>正版全网搜 · 视觉范围 V2</h1>
+        <p class="sub">CFG · 搜歌 · 试听入库 · 搜词 · 复用 listen/v2 tokens · 不对标爬虫/酷狗皮肤</p>
+        <table class="matrix" style="margin-top:16px">
+          <thead><tr><th>专题</th><th>本期</th><th>须画态</th></tr></thead>
+          <tbody>
+            <tr><td>TR-PARTNER-CFG</td><td>是</td><td>配置 / 测通成功 / 失败</td></tr>
+            <tr><td>TR-PARTNER-SEARCH</td><td>是</td><td>DISABLED / 有结果 / 空结果</td></tr>
+            <tr><td>TR-PARTNER-INGEST</td><td>是</td><td>试听 / 入库 / PREVIEW_DENIED</td></tr>
+            <tr><td>TR-LYRIC-PARTNER</td><td>是</td><td>DISABLED / GO / 导入草稿</td></tr>
+            <tr><td>DRM 离线 / 热榜 / 爬取</td><td>可后/不做</td><td>不画</td></tr>
+          </tbody>
+        </table>
+        <p class="sub" style="margin-top:12px">未画：酷狗皮肤 · 多供应商市场墙 · CONVERT · 导出加深 · Mureka S2</p>
+      </section>
+
+      <section class="screen" id="cfg">
+        <h1>模型 · Partner 配置</h1>
+        <p class="sub">工作区级 · Key 脱敏回显 · 探针决定 capabilities</p>
+        <div class="banner ok">探针成功 · lib_search=on · lyric_search=on · latency 210ms</div>
+        <div class="panel">
+          <div class="grid2">
+            <label class="field">Provider
+              <select class="xf-select"><option>sandbox.demo</option><option>partner.official</option></select>
+            </label>
+            <label class="field">Endpoint（可选）
+              <input class="xf-input" value="https://api.example-partner.test/v1" />
+            </label>
+            <label class="field">API Key
+              <input class="xf-input" type="password" value="••••••••••••abcd" />
+            </label>
+            <label class="field">能力
+              <div style="margin-top:8px;display:flex;gap:12px;color:var(--text)">
+                <label><input type="checkbox" checked disabled /> lib_search</label>
+                <label><input type="checkbox" checked disabled /> lyric_search</label>
+              </div>
+            </label>
+          </div>
+          <div class="toolbar" style="margin-top:8px;margin-bottom:0">
+            <button type="button" class="btn primary">保存</button>
+            <button type="button" class="btn">测通</button>
+          </div>
+        </div>
+      </section>
+
+      <section class="screen" id="cfg-fail">
+        <h1>模型 · Partner 配置</h1>
+        <p class="sub">探针失败不得标 healthy</p>
+        <div class="banner err">PARTNER_AUTH · 鉴权失败，请检查 Key</div>
+        <div class="panel">
+          <label class="field">API Key<input class="xf-input" value="bad-key" /></label>
+          <button type="button" class="btn primary">测通</button>
+        </div>
+      </section>
+
+      <section class="screen" id="lib-disabled">
+        <h1>我的音乐</h1>
+        <p class="sub">自有库可用 · 全网未启用</p>
+        <div class="banner warn">PARTNER_LIB_DISABLED · 全网搜索未启用（无正版 partner 或未测通）· 请使用导入或生成入库 · LEGAL</div>
+        <div class="tabs">
+          <button type="button" class="tab on">我的</button>
+          <button type="button" class="tab">全网</button>
+        </div>
+        <div class="toolbar">
+          <input class="xf-input" placeholder="搜索标题 / 艺人（库内）" style="min-width:220px" />
+          <button type="button" class="btn" disabled title="PARTNER_LIB_DISABLED">全网搜索</button>
+          <button type="button" class="btn primary">导入本地</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>标题</th><th>来源</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>暗波夜景 · Demo A</td><td><span class="tag ok">generated</span></td><td><button type="button" class="btn">▶</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="screen" id="lib-go">
+        <h1>我的音乐 · 全网</h1>
+        <p class="sub">partner:sandbox.demo · 正版开放检索</p>
+        <div class="tabs">
+          <button type="button" class="tab">我的</button>
+          <button type="button" class="tab on">全网</button>
+        </div>
+        <div class="toolbar">
+          <input class="xf-input" value="夜城" style="min-width:220px" />
+          <button type="button" class="btn primary">全网搜索</button>
+        </div>
+        <table>
+          <thead><tr><th>#</th><th>标题</th><th>艺人</th><th>时长</th><th>来源</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td>1</td><td>夜城灯火</td><td>示例艺人 A</td><td>3:21</td><td><span class="tag partner">partner:sandbox</span></td>
+              <td><button type="button" class="btn primary">试听</button> <button type="button" class="btn">加入我的音乐</button></td>
+            </tr>
+            <tr>
+              <td>2</td><td>夜城雨巷</td><td>示例艺人 B</td><td>2:58</td><td><span class="tag partner">partner:sandbox</span></td>
+              <td><button type="button" class="btn">试听</button> <button type="button" class="btn">加入我的音乐</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <p class="sub">共 2 条 · 第 1 页 · 未入库前无 Track.id</p>
+      </section>
+
+      <section class="screen" id="lib-empty">
+        <h1>我的音乐 · 全网</h1>
+        <div class="tabs"><button type="button" class="tab">我的</button><button type="button" class="tab on">全网</button></div>
+        <div class="toolbar">
+          <input class="xf-input" value="zzzz-no-hit" style="min-width:220px" />
+          <button type="button" class="btn primary">全网搜索</button>
+        </div>
+        <div class="empty">
+          <h2>无匹配结果</h2>
+          <p>换个关键词，或回到「我的」使用自有库。</p>
+        </div>
+      </section>
+
+      <section class="screen" id="preview-deny">
+        <h1>我的音乐 · 全网</h1>
+        <div class="banner err">PARTNER_PREVIEW_DENIED · 该曲目无试听权或预览已过期</div>
+        <div class="tabs"><button type="button" class="tab">我的</button><button type="button" class="tab on">全网</button></div>
+        <table>
+          <tbody>
+            <tr>
+              <td>夜城灯火</td><td><span class="tag partner">partner:sandbox</span></td>
+              <td><button type="button" class="btn" disabled>试听</button> <button type="button" class="btn">加入我的音乐</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="screen" id="ingested">
+        <h1>我的音乐</h1>
+        <p class="sub">入库成功 · source=partner:sandbox</p>
+        <div class="banner ok">已加入我的音乐 · 可在自有库检索与播放</div>
+        <div class="tabs"><button type="button" class="tab on">我的</button><button type="button" class="tab">全网</button></div>
+        <table>
+          <thead><tr><th>#</th><th>标题</th><th>来源</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>1</td><td>夜城灯火</td><td><span class="tag partner">partner:sandbox</span></td><td><button type="button" class="btn primary">▶</button></td></tr>
+            <tr><td>2</td><td>暗波夜景 · Demo A</td><td><span class="tag ok">generated</span></td><td><button type="button" class="btn">▶</button></td></tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="screen" id="lyrics-disabled">
+        <h1>歌词 · 搜词</h1>
+        <p class="sub">自有范围可用 · 全网未启用</p>
+        <div class="banner warn">PARTNER_LYRIC_DISABLED · 全网搜词未启用 · LEGAL</div>
+        <div class="tabs">
+          <button type="button" class="tab on">工作区</button>
+          <button type="button" class="tab">全网搜词</button>
+        </div>
+        <div class="toolbar">
+          <input class="xf-input" placeholder="搜索已有歌词" style="min-width:220px" />
+          <button type="button" class="btn">搜词</button>
+          <button type="button" class="btn" disabled title="PARTNER_LYRIC_DISABLED">全网搜词</button>
+        </div>
+      </section>
+
+      <section class="screen" id="lyrics-go">
+        <h1>歌词 · 全网搜词</h1>
+        <p class="sub">≠ 自有搜词 · ≠ 搜歌 · ≠ 爬词</p>
+        <div class="tabs">
+          <button type="button" class="tab">工作区</button>
+          <button type="button" class="tab on">全网搜词</button>
+        </div>
+        <div class="toolbar">
+          <input class="xf-input" value="霓虹" style="min-width:220px" />
+          <button type="button" class="btn primary">全网搜词</button>
+        </div>
+        <table>
+          <thead><tr><th>曲名</th><th>艺人</th><th>片段</th><th></th></tr></thead>
+          <tbody>
+            <tr>
+              <td>霓虹夜行</td><td>示例 C</td><td>霓虹在雨里碎成光…</td>
+              <td><button type="button" class="btn primary">导入为草稿</button></td>
+            </tr>
+          </tbody>
+        </table>
+      </section>
+
+      <section class="screen" id="lyrics-draft">
+        <h1>歌词工坊</h1>
+        <p class="sub">从全网导入的是草稿 · 不静默覆盖已采纳</p>
+        <div class="banner ok">已导入为草稿 · 确认后可「采纳进工程」（直接覆盖规则仍属 TR-LYRIC）</div>
+        <div class="panel">
+          <div class="sub">草稿预览</div>
+          <p style="margin:8px 0 0">主歌 A<br />霓虹在雨里碎成光<br /><br />副歌<br />别回头灯火都在你这边</p>
+          <div class="toolbar" style="margin-top:12px;margin-bottom:0">
+            <button type="button" class="btn primary">采纳进工程</button>
+            <button type="button" class="btn">丢弃草稿</button>
+          </div>
+        </div>
+      </section>
+    </main>
+  </div>
+  <script>
+    function go(id) {
+      document.querySelectorAll(".screen").forEach((el) => el.classList.toggle("on", el.id === id));
+      document.querySelectorAll(".nav-item").forEach((el) => {
+        const t = el.getAttribute("data-go");
+        el.classList.toggle("active", t === id || (id.startsWith("lib") && t === "lib-disabled") || (id.startsWith("lyrics") && t === "lyrics-disabled") || (id.startsWith("cfg") && t === "cfg"));
+      });
+    }
+    document.querySelectorAll("[data-go]").forEach((btn) => {
+      btn.addEventListener("click", () => go(btn.getAttribute("data-go")));
+    });
+  </script>
+</body>
+</html>

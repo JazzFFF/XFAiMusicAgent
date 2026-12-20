@@ -1,0 +1,314 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>XFAiMusicAgent — 听歌线原型 V1</title>
+  <link rel="stylesheet" href="tokens.css" />
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0; font-family: var(--font); background: var(--bg-0); color: var(--text);
+      font-size: 13px; line-height: 1.45;
+    }
+    a { color: var(--accent); text-decoration: none; cursor: pointer; }
+    .app {
+      display: grid; grid-template-columns: 248px 1fr; min-height: 100vh;
+      padding-bottom: 72px;
+    }
+    .nav {
+      background: linear-gradient(180deg, #12161c 0%, var(--bg-1) 40%);
+      border-right: 1px solid var(--line); padding: 16px 12px;
+    }
+    .brand { font-size: 16px; font-weight: 700; padding: 4px 10px 12px; border-bottom: 1px solid var(--line); margin-bottom: 12px; }
+    .brand span { color: var(--accent-2); }
+    .nav-group-title { font-size: 10px; letter-spacing: 0.08em; color: #6a7a8c; padding: 0 10px 6px; text-transform: uppercase; }
+    .nav-item {
+      width: 100%; display: flex; align-items: center; gap: 10px; text-align: left;
+      background: transparent; border: 0; color: var(--text-dim); padding: 9px 10px;
+      border-radius: 8px; cursor: pointer; font: inherit; margin-bottom: 2px; position: relative;
+    }
+    .nav-item:hover { background: var(--bg-2); color: var(--text); }
+    .nav-item.active { background: rgba(34, 211, 238, 0.12); color: var(--text); font-weight: 600; }
+    .nav-item.active::before {
+      content: ""; position: absolute; left: 0; top: 8px; bottom: 8px; width: 3px;
+      border-radius: 0 2px 2px 0; background: var(--accent);
+    }
+    .main { padding: 20px 24px; background: var(--bg-0); min-width: 0; }
+    .top { display: flex; justify-content: space-between; align-items: flex-start; gap: 16px; margin-bottom: 16px; flex-wrap: wrap; }
+    h1 { margin: 0; font-size: 20px; }
+    .sub { color: var(--text-dim); margin: 4px 0 0; font-size: 12px; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-bottom: 14px; }
+    .xf-input, .xf-select {
+      background: var(--bg-2); border: 1px solid var(--line); color: var(--text);
+      border-radius: var(--radius); padding: 8px 10px; font: inherit; min-width: 200px;
+    }
+    .btn {
+      border: 1px solid var(--line); background: var(--bg-2); color: var(--text);
+      border-radius: var(--radius); padding: 8px 12px; font: inherit; cursor: pointer;
+    }
+    .btn.primary { background: rgba(34, 211, 238, 0.18); border-color: var(--accent); color: var(--accent); }
+    .btn:disabled { opacity: 0.45; cursor: not-allowed; }
+    .btn:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+    table { width: 100%; border-collapse: collapse; }
+    th, td { text-align: left; padding: 10px 8px; border-bottom: 1px solid var(--line); }
+    th { color: var(--text-dim); font-size: 11px; font-weight: 600; }
+    tr:hover td { background: rgba(255,255,255,0.02); }
+    tr.playing td { background: rgba(34, 211, 238, 0.08); }
+    .tag {
+      display: inline-block; padding: 2px 8px; border-radius: 999px; font-size: 11px;
+      border: 1px solid var(--line); color: var(--text-dim);
+    }
+    .tag.ok { border-color: var(--accent-2); color: var(--accent-2); }
+    .tag.warn { border-color: var(--warn); color: var(--warn); }
+    .empty {
+      border: 1px dashed var(--line); border-radius: 12px; padding: 48px 24px; text-align: center;
+      color: var(--text-dim);
+    }
+    .empty h2 { color: var(--text); margin: 0 0 8px; font-size: 16px; }
+    .banner {
+      border: 1px solid var(--line); border-radius: var(--radius); padding: 10px 12px; margin-bottom: 12px;
+      background: var(--bg-2); color: var(--text-dim);
+    }
+    .banner.err { border-color: var(--danger); color: #fecaca; }
+    .banner.warn { border-color: var(--warn); color: #fde68a; }
+    .demo-bar {
+      display: flex; gap: 8px; flex-wrap: wrap; padding: 10px 12px; margin-bottom: 14px;
+      border: 1px dashed var(--line); border-radius: var(--radius); background: var(--bg-1);
+    }
+    .demo-bar button { font-size: 12px; }
+    .adapt-bar { display: flex; gap: 8px; align-items: center; margin-bottom: 12px; color: var(--text-dim); font-size: 11px; }
+    .adapt-bar .w { padding: 2px 8px; border: 1px solid var(--line); border-radius: 4px; }
+    .adapt-bar .w.on { border-color: var(--accent); color: var(--accent); }
+    .mini {
+      position: fixed; left: 248px; right: 0; bottom: 0; height: 64px;
+      background: var(--bg-1); border-top: 1px solid var(--line);
+      display: grid; grid-template-columns: 1.2fr 1.4fr 1fr; align-items: center; gap: 12px;
+      padding: 0 16px; z-index: 20;
+    }
+    .mini .meta { display: flex; flex-direction: column; gap: 2px; min-width: 0; }
+    .mini .title { font-weight: 600; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+    .mini .artist { color: var(--text-dim); font-size: 11px; }
+    .mini .transport { display: flex; align-items: center; justify-content: center; gap: 10px; }
+    .mini .seek { height: 4px; background: var(--bg-3); border-radius: 2px; position: relative; }
+    .mini .seek > i { position: absolute; left: 0; top: 0; bottom: 0; width: 38%; background: var(--accent); border-radius: 2px; }
+    .modal-back {
+      position: fixed; inset: 0; background: rgba(0,0,0,0.55); display: grid; place-items: center; z-index: 30;
+    }
+    .modal {
+      width: min(440px, 92vw); background: var(--bg-1); border: 1px solid var(--line);
+      border-radius: 10px; padding: 18px;
+    }
+    .modal h3 { margin: 0 0 10px; }
+    .modal label { display: flex; gap: 8px; align-items: flex-start; margin: 12px 0; color: var(--text-dim); }
+    .row { display: flex; gap: 8px; justify-content: flex-end; margin-top: 16px; }
+    .queue {
+      border: 1px solid var(--line); border-radius: var(--radius); background: var(--bg-2);
+      padding: 12px; margin-top: 12px;
+    }
+    .queue h3 { margin: 0 0 8px; font-size: 13px; }
+    .hidden { display: none !important; }
+    .pager { display: flex; justify-content: space-between; align-items: center; margin-top: 12px; color: var(--text-dim); }
+    @media (max-width: 900px) {
+      .app { grid-template-columns: 1fr; }
+      .nav { display: none; }
+      .mini { left: 0; }
+    }
+  </style>
+</head>
+<body>
+  <div class="app" id="app">
+    <aside class="nav">
+      <div class="brand">XFAi<span>Music</span></div>
+      <div class="nav-group-title">创作</div>
+      <button class="nav-item" type="button">工程</button>
+      <button class="nav-item" type="button">制作台</button>
+      <button class="nav-item" type="button">生成</button>
+      <div class="nav-group-title">聆听</div>
+      <button class="nav-item active" type="button">音乐</button>
+      <div class="nav-group-title">系统</div>
+      <button class="nav-item" type="button">模型</button>
+      <button class="nav-item" type="button">设置</button>
+    </aside>
+
+    <main class="main">
+      <div class="demo-bar">
+        <span style="color:var(--text-dim)">演示态：</span>
+        <button class="btn" type="button" data-view="list">曲库列表</button>
+        <button class="btn" type="button" data-view="empty">空库</button>
+        <button class="btn" type="button" data-view="import">导入弹窗</button>
+        <button class="btn" type="button" data-view="play">播放中</button>
+        <button class="btn" type="button" data-view="offline-ok">离线可播</button>
+        <button class="btn" type="button" data-view="offline-miss">离线缺缓存</button>
+        <button class="btn" type="button" data-view="legal">全网搜禁用</button>
+      </div>
+      <div class="adapt-bar">自适应示意 <span class="w on">≥1100</span><span class="w">900</span><span class="w">窄：藏侧栏</span></div>
+
+      <div class="top">
+        <div>
+          <h1>我的音乐</h1>
+          <p class="sub">自有库 · 生成入库 + 本地导入 · 不对标未授权全网曲库</p>
+        </div>
+        <div class="toolbar" style="margin:0">
+          <button class="btn primary" type="button" id="btn-import">导入本地</button>
+          <button class="btn" type="button">从制作台入库</button>
+        </div>
+      </div>
+
+      <div id="banner-studio" class="banner warn hidden">制作台已暂停（听歌中）· 返回制作台播放将暂停听歌</div>
+      <div id="banner-err" class="banner err hidden">OFFLINE_TRACK_MISSING · 未缓存，离线不可播</div>
+      <div id="banner-legal" class="banner hidden">全网搜索未启用（无正版 partner）· 请使用导入或生成入库 · LEGAL</div>
+
+      <div class="toolbar" id="search-bar">
+        <input class="xf-input" placeholder="搜索标题 / 艺人（库内）" />
+        <select class="xf-select"><option>全部来源</option><option>generated</option><option>imported</option></select>
+        <button class="btn" type="button" disabled title="无 partner">全网搜索</button>
+      </div>
+
+      <div id="view-empty" class="empty hidden">
+        <h2>还没有歌曲</h2>
+        <p>把生成成功的成片加入这里，或导入你有权使用的本地音频。</p>
+        <div class="row" style="justify-content:center">
+          <button class="btn primary" type="button">去生成</button>
+          <button class="btn" type="button">导入本地</button>
+        </div>
+      </div>
+
+      <div id="view-list">
+        <table>
+          <thead>
+            <tr>
+              <th>#</th><th>标题</th><th>艺人</th><th>来源</th><th>时长</th><th>离线</th><th></th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr class="playing">
+              <td>1</td><td>暗波夜景 · Demo A</td><td>本机生成</td><td><span class="tag ok">generated</span></td><td>0:48</td><td><span class="tag ok">已缓存</span></td>
+              <td><button class="btn primary" type="button">❚❚</button></td>
+            </tr>
+            <tr>
+              <td>2</td><td>重生另存 09-08</td><td>本机生成</td><td><span class="tag ok">generated</span></td><td>0:48</td><td><span class="tag">未缓存</span></td>
+              <td><button class="btn" type="button">▶</button> <button class="btn" type="button">缓存</button></td>
+            </tr>
+            <tr>
+              <td>3</td><td>参考垫底垫音</td><td>导入</td><td><span class="tag">imported</span></td><td>2:11</td><td><span class="tag ok">已缓存</span></td>
+              <td><button class="btn" type="button">▶</button></td>
+            </tr>
+            <tr>
+              <td>4</td><td>软垫 Ambient Pad</td><td>本机生成</td><td><span class="tag ok">generated</span></td><td>0:32</td><td><span class="tag">未缓存</span></td>
+              <td><button class="btn" type="button">▶</button> <button class="btn" type="button">缓存</button></td>
+            </tr>
+            <tr>
+              <td>5</td><td>排练参考 loop</td><td>导入</td><td><span class="tag">imported</span></td><td>1:04</td><td><span class="tag warn">缓存失败</span></td>
+              <td><button class="btn" type="button">▶</button> <button class="btn" type="button">重试</button></td>
+            </tr>
+            <tr>
+              <td>6</td><td>城市低频推进</td><td>本机生成</td><td><span class="tag ok">generated</span></td><td>0:56</td><td><span class="tag">未缓存</span></td>
+              <td><button class="btn" type="button">▶</button> <button class="btn" type="button">缓存</button></td>
+            </tr>
+          </tbody>
+        </table>
+        <div class="pager"><span>共 6 首 · 第 1/1 页</span><span><button class="btn" type="button" disabled>上一页</button> <button class="btn" type="button" disabled>下一页</button></span></div>
+
+        <div class="queue" id="queue-panel">
+          <h3>播放队列 · 列表循环</h3>
+          <div>1. 暗波夜景 · Demo A（当前）</div>
+          <div>2. 重生另存 09-08</div>
+          <div>3. 参考垫底垫音</div>
+          <div class="row" style="justify-content:flex-start">
+            <button class="btn" type="button">清空队列</button>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <div class="mini" id="mini">
+    <div class="meta">
+      <div class="title">暗波夜景 · Demo A</div>
+      <div class="artist">generated · 已缓存可离线</div>
+    </div>
+    <div>
+      <div class="transport">
+        <button class="btn" type="button">⏮</button>
+        <button class="btn primary" type="button">❚❚</button>
+        <button class="btn" type="button">⏭</button>
+        <span style="color:var(--text-dim);font-size:11px">0:18 / 0:48</span>
+      </div>
+      <div class="seek" style="margin-top:8px"><i></i></div>
+    </div>
+    <div style="text-align:right">
+      <button class="btn" type="button">队列</button>
+      <button class="btn" type="button">单曲循环</button>
+    </div>
+  </div>
+
+  <div class="modal-back hidden" id="modal">
+    <div class="modal">
+      <h3>导入本地音频</h3>
+      <p class="sub">支持 wav / mp3。须确认你有权使用该文件。</p>
+      <button class="btn" type="button">选择文件…</button>
+      <div style="margin-top:8px;color:var(--text-dim)">已选：rehearsal-ref.wav</div>
+      <label>
+        <input type="checkbox" id="ack" />
+        <span>我确认拥有或已获授权使用此音频（LEGAL）</span>
+      </label>
+      <div class="row">
+        <button class="btn" type="button" id="modal-cancel">取消</button>
+        <button class="btn primary" type="button" id="modal-ok" disabled>导入</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const $ = (id) => document.getElementById(id);
+    const views = {
+      list() {
+        $("view-list").classList.remove("hidden");
+        $("view-empty").classList.add("hidden");
+        $("mini").classList.add("hidden");
+        $("banner-studio").classList.add("hidden");
+        $("banner-err").classList.add("hidden");
+        $("banner-legal").classList.add("hidden");
+        $("modal").classList.add("hidden");
+        $("queue-panel").classList.add("hidden");
+      },
+      empty() {
+        views.list();
+        $("view-list").classList.add("hidden");
+        $("view-empty").classList.remove("hidden");
+      },
+      import() {
+        views.list();
+        $("modal").classList.remove("hidden");
+      },
+      play() {
+        views.list();
+        $("mini").classList.remove("hidden");
+        $("banner-studio").classList.remove("hidden");
+        $("queue-panel").classList.remove("hidden");
+      },
+      "offline-ok"() {
+        views.play();
+        $("banner-err").classList.add("hidden");
+      },
+      "offline-miss"() {
+        views.list();
+        $("mini").classList.add("hidden");
+        $("banner-err").classList.remove("hidden");
+      },
+      legal() {
+        views.list();
+        $("banner-legal").classList.remove("hidden");
+      }
+    };
+    document.querySelectorAll("[data-view]").forEach((b) => {
+      b.addEventListener("click", () => views[b.dataset.view]());
+    });
+    $("btn-import").addEventListener("click", () => views.import());
+    $("modal-cancel").addEventListener("click", () => $("modal").classList.add("hidden"));
+    $("ack").addEventListener("change", (e) => { $("modal-ok").disabled = !e.target.checked; });
+    views.play();
+  </script>
+</body>
+</html>
